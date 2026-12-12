@@ -1,0 +1,101 @@
+/* ==========================================================================
+   tokens.css — Neon Noodle design tokens
+   The single source of truth for colors, fonts, sizes, spacing, glow and motion.
+   The only file allowed to contain raw hex values.
+   EDIT: change a value here and it updates across the whole site.
+   New color? Also update "Brand at a glance" in CLAUDE.md and BRAND_HEX in check-tokens.mjs.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* Color — surfaces */
+  --nn-night: #0B0A12;
+  --nn-alley: #16141F;
+  --nn-steam: #252233;
+
+  /* Color — text */
+  --nn-rice: #F4F1EA;
+  --nn-smoke: #9A96AD;
+
+  /* Color — neon */
+  --nn-pink: #FF2E88;
+  --nn-cyan: #22E4FF;
+  --nn-broth: #FFB547;
+
+  /* Roles */
+  --nn-bg: var(--nn-night);
+  --nn-surface: var(--nn-alley);
+  --nn-border: var(--nn-steam);
+  --nn-text: var(--nn-rice);
+  --nn-text-muted: var(--nn-smoke);
+  --nn-primary: var(--nn-pink);
+  --nn-interactive: var(--nn-cyan);
+  --nn-highlight: var(--nn-broth);
+  --nn-on-neon: var(--nn-night);           /* text on pink / cyan / broth fills */
+  --nn-pink-hover: color-mix(in srgb, var(--nn-pink) 85%, var(--nn-rice));
+  --nn-cyan-wash: color-mix(in srgb, var(--nn-cyan) 12%, transparent);
+  --nn-pink-wash: color-mix(in srgb, var(--nn-pink) 12%, transparent);
+  --nn-scrim: color-mix(in srgb, var(--nn-night) 75%, transparent);
+
+  /* Typography */
+  --nn-font-display: "Dela Gothic One", "Arial Black", sans-serif;
+  --nn-font-body: "Space Grotesk", system-ui, sans-serif;
+  --nn-font-mono: "Space Mono", ui-monospace, monospace;
+
+  --nn-text-xs: 0.75rem;                              /* 12 labels */
+  --nn-text-sm: 0.875rem;                             /* 14 meta, mono */
+  --nn-text-base: 1rem;                               /* 16 body */
+  --nn-text-lg: 1.125rem;                             /* 18 lead */
+  --nn-text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --nn-text-2xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  --nn-text-3xl: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --nn-text-hero: clamp(2.75rem, 1.5rem + 6vw, 6.5rem);
+
+  --nn-leading-tight: 1.05;
+  --nn-leading-snug: 1.25;
+  --nn-leading-body: 1.6;
+  --nn-tracking-mono: 0.04em;
+  --nn-tracking-label: 0.12em;
+
+  /* Spacing (4px base) */
+  --nn-space-1: 0.25rem;
+  --nn-space-2: 0.5rem;
+  --nn-space-3: 0.75rem;
+  --nn-space-4: 1rem;
+  --nn-space-5: 1.5rem;
+  --nn-space-6: 2rem;
+  --nn-space-7: 3rem;
+  --nn-space-8: 4rem;
+  --nn-space-9: 6rem;
+  --nn-container: 72rem;
+  --nn-gutter: clamp(1rem, 4vw, 2.5rem);
+
+  /* Shape */
+  --nn-radius-sm: 4px;
+  --nn-radius: 8px;
+  --nn-radius-lg: 16px;
+  --nn-radius-pill: 999px;
+  --nn-border-width: 1px;
+
+  /* Glow — headings, sign, hover/focus only */
+  --nn-glow-pink: 0 0 4px var(--nn-pink), 0 0 14px color-mix(in srgb, var(--nn-pink) 60%, transparent), 0 0 32px color-mix(in srgb, var(--nn-pink) 35%, transparent);
+  --nn-glow-cyan: 0 0 4px var(--nn-cyan), 0 0 14px color-mix(in srgb, var(--nn-cyan) 60%, transparent), 0 0 32px color-mix(in srgb, var(--nn-cyan) 35%, transparent);
+  --nn-glow-box-pink: 0 0 0 1px var(--nn-pink), 0 0 18px color-mix(in srgb, var(--nn-pink) 45%, transparent);
+  --nn-glow-box-cyan: 0 0 0 1px var(--nn-cyan), 0 0 18px color-mix(in srgb, var(--nn-cyan) 45%, transparent);
+  --nn-shadow-card: 0 12px 32px color-mix(in srgb, black 45%, transparent);
+  --nn-focus-ring: 0 0 0 2px var(--nn-night), 0 0 0 4px var(--nn-cyan);
+
+  /* Motion */
+  --nn-dur-fast: 120ms;
+  --nn-dur-base: 220ms;
+  --nn-dur-slow: 480ms;
+  --nn-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nn-ease-snap: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  /* Layers */
+  --nn-z-nav: 50;
+  --nn-z-overlay: 80;
+  --nn-z-toast: 90;
+}

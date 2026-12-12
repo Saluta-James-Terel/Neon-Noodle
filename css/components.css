@@ -1,0 +1,50 @@
+/* ==========================================================================
+   components.css — reusable pieces
+   Order: buttons · badges
+   All values come from tokens.css. Change brand values there, not here.
+   ========================================================================== */
+
+/* ===== BUTTONS ===== */
+
+/* Shared shape. 44px minimum height keeps it easy to tap */
+.nn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-space-2);
+  min-height: 44px;
+  padding: var(--nn-space-3) var(--nn-space-5);
+  border: var(--nn-border-width) solid transparent;
+  border-radius: var(--nn-radius);
+  font: 500 var(--nn-text-base)/1 var(--nn-font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow var(--nn-dur-fast), background var(--nn-dur-fast), transform var(--nn-dur-fast);
+}
+.nn-btn:hover { text-shadow: none; }
+.nn-btn:active { transform: translateY(1px); }
+
+/* Primary: pink fill. Only one per view */
+.nn-btn--primary { background: var(--nn-primary); color: var(--nn-on-neon); }
+.nn-btn--primary:hover { background: var(--nn-pink-hover); box-shadow: var(--nn-glow-box-pink); }
+
+/* Outline: secondary action */
+.nn-btn--outline { border-color: var(--nn-interactive); background: transparent; color: var(--nn-interactive); }
+.nn-btn--outline:hover { background: var(--nn-cyan-wash); box-shadow: var(--nn-glow-box-cyan); }
+
+/* Keep the focus ring visible even while the mouse is over the button */
+.nn-btn:focus-visible { box-shadow: var(--nn-focus-ring); }
+
+/* ===== BADGES ===== */
+
+/* Small amber tag: "Chef's pick", "Spicy" */
+.nn-badge {
+  display: inline-block;
+  padding: var(--nn-space-1) var(--nn-space-2);
+  border-radius: var(--nn-radius-sm);
+  background: var(--nn-highlight);
+  color: var(--nn-on-neon);
+  font: 700 var(--nn-text-xs)/1.2 var(--nn-font-mono);
+  letter-spacing: var(--nn-tracking-label);
+  text-transform: uppercase;
+}

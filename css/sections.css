@@ -1,0 +1,731 @@
+/* ==========================================================================
+   sections.css — page sections
+   Order: navbar · landing (layout · rain · sign · glitch · static · loader · reduced motion)
+          intro (pinned scene · hanging sign) · panel (shared) · about · gallery · tonight · ticker · scroll reveal · neon bowls
+   All values come from tokens.css. Change brand values there, not here.
+   The loader works through one class: <html class="is-loading">.
+   ========================================================================== */
+
+/* ===== NAVBAR ===== */
+
+/* Two switches drive the whole entrance:
+     --on    0 = hidden, 1 = showing
+     --wait  1 = play in order (line first, then text), 0 = leave at once */
+.nn-nav {
+  --on: 1;
+  --wait: 1;
+  position: sticky;
+  top: 0;
+  z-index: var(--nn-z-nav);
+  height: var(--nn-nav-height);
+}
+
+/* Over the pinned first screen the bar floats, so it takes no space from the hero */
+.nav-waiting .nn-nav,
+body:has(.nn-intro.is-pinned) .nn-nav { position: fixed; inset: 0 0 auto; }
+
+/* Hidden until the "Now open" sign drops. Keyboard focus also brings it in */
+.nav-waiting .nn-nav:not(:focus-within),
+.is-loading .nn-nav:not(:focus-within),
+body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on: 0; --wait: 0; pointer-events: none; }
+
+/* Solid bar behind the text. It hides the top of the chains, so the sign seems to hang from it */
+.nn-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--nn-alley);
+  opacity: var(--on);
+  transition: opacity var(--nn-dur-slow) var(--nn-ease-out) calc(var(--wait) * var(--nn-dur-base));
+}
+
+/* Step 1: the lower border grows from the middle to both sides */
+.nn-nav::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--nn-pink);
+  transform: scaleX(var(--on));
+  transition: transform var(--nn-dur-line) var(--nn-ease-out);
+}
+
+/* Step 2: the text fades in, one item after another */
+.nn-nav__item {
+  --order: 0;
+  opacity: var(--on);
+  transition: opacity var(--nn-dur-slow) linear calc(var(--wait) * (var(--nn-dur-slow) + var(--order) * 90ms)); /* EDIT: 90ms = gap between items */
+}
+.nn-nav__links > :nth-child(1) { --order: 1; }
+.nn-nav__links > :nth-child(2) { --order: 2; }
+.nn-nav__links > :nth-child(3) { --order: 3; }
+.nn-nav__links > :nth-child(4) { --order: 4; }
+.nn-nav__links > :nth-child(5) { --order: 5; }
+
+.nn-nav__inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 100%; }
+.nn-nav__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 400 var(--nn-text-lg)/1 var(--nn-font-display);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--nn-pink);
+}
+.nn-nav__logo:hover { text-shadow: var(--nn-glow-pink); }
+.nn-nav__links { display: flex; align-items: center; gap: var(--nn-space-5); }
+.nn-nav__link { display: inline-flex; align-items: center; min-height: 44px; color: var(--nn-text); text-decoration: none; }
+.nn-nav__link:hover { color: var(--nn-interactive); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.5em; text-shadow: none; }
+.nn-nav__toggle { display: none; }
+
+@media (max-width: 767px) { /* EDIT: below this width the links move into a menu */
+  .is-ready .nn-nav__toggle { display: inline-flex; }
+  .is-ready .nn-nav__links {
+    position: absolute;
+    inset: 100% calc(-1 * var(--nn-gutter)) auto;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--nn-space-2);
+    padding: var(--nn-space-4) var(--nn-gutter) var(--nn-space-5);
+    background: var(--nn-alley);
+    border-bottom: var(--nn-border-width) solid var(--nn-border);
+  }
+  .is-ready .nn-nav__toggle[aria-expanded="true"] + .nn-nav__links { display: flex; }
+  .nn-nav:not(.is-ready) .nn-nav__links { gap: var(--nn-space-3); font-size: var(--nn-text-sm); }
+  .nn-nav:not(.is-ready) .nn-btn { display: none; } /* no JS: not enough room for the button */
+}
+
+/* ===== LANDING: LAYOUT ===== */
+
+/* Full-screen stage. Everything decorative is positioned against this box */
+.nn-landing {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto; /* copy centered, scroll cue at the bottom */
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh; /* excludes the mobile browser bar */
+  padding-block: var(--nn-space-6);
+  overflow: hidden;
+}
+.nn-landing__label { margin-bottom: var(--nn-space-5); }
+.nn-landing__lead { max-width: 34ch; margin-bottom: var(--nn-space-5); font-size: var(--nn-text-lg); }
+.nn-landing__actions { display: flex; flex-wrap: wrap; gap: var(--nn-space-3); }
+
+/* Holds the copy, and the loader counter in the same spot */
+.nn-landing__below { position: relative; }
+
+/* Link to the next section, pinned to the bottom edge */
+.nn-landing__cue {
+  justify-self: center;
+  padding: var(--nn-space-3);
+  text-decoration: none;
+  position: relative;
+  z-index: 1; /* above the static canvas */
+}
+.nn-landing__cue:hover { color: var(--nn-interactive); }
+
+/* Copy rises in once the sign is lit */
+.nn-landing__reveal { animation: nn-rise var(--nn-dur-slow) var(--nn-ease-out) backwards; }
+@keyframes nn-rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ===== LANDING: RAIN ===== */
+
+/* Thin cyan streaks (stretched ellipses), tilted. Taller than the screen so the loop never shows a gap */
+.nn-landing__rain {
+  position: absolute;
+  inset: -1200px -30% -20%;
+  z-index: -1;
+  rotate: 12deg;
+  pointer-events: none;
+  /* EDIT: rain density is the background-size (smaller tiles = more rain) */
+  background-image:
+    radial-gradient(1px 56px at 24px 70px, var(--nn-cyan-wash), transparent),
+    radial-gradient(1px 40px at 80px 180px, var(--nn-cyan-wash), transparent),
+    radial-gradient(1px 72px at 50px 240px, var(--nn-cyan-wash), transparent);
+  background-size: 113px 240px, 137px 240px, 89px 320px;
+  animation: nn-rain var(--nn-dur-rain) linear infinite;
+}
+/* 960px is a multiple of both tile heights (240 and 320), so the loop is seamless */
+@keyframes nn-rain { to { transform: translateY(960px); } }
+
+/* ===== LANDING: SIGN ===== */
+
+/* The one glowing headline on the page */
+.nn-sign {
+  width: fit-content;
+  margin-bottom: var(--nn-space-5);
+  margin-left: -0.04em; /* cancels the blank space built into the "N", so it lines up with the text below */
+  font-size: var(--nn-text-sign);
+  text-transform: uppercase;
+  cursor: default;
+}
+.nn-sign__line { --glitch-color: var(--nn-pink); }
+.nn-sign__text { display: block; color: var(--nn-pink); }
+
+/* Each letter is its own span (added by main.js) so it can light up alone */
+.nn-sign__text,
+.nn-sign__char { text-shadow: var(--nn-glow-pink); }
+.nn-sign__text:has(.nn-sign__char) { text-shadow: none; } /* once split, each letter carries its own glow */
+.nn-sign__char { transition: color var(--nn-dur-slow), text-shadow var(--nn-dur-slow); }
+
+/* A letter touched by the static turns cyan at once, then fades back to pink */
+.nn-sign__char.is-charged { color: var(--nn-cyan); text-shadow: var(--nn-glow-cyan); transition-duration: 0s; }
+
+/* ===== GLITCH (neon sign + all headings) ===== */
+
+/* glitch.js sets data-glitch="…" on a .nn-glitch element to play one burst, then removes it.
+   Types: slice · tear · split · roll · jolt (below) and scramble (swaps letters, see the end).
+   Each burst also gets random values from the script:
+     --glitch-push   strength and direction (negative = mirrored)
+     --glitch-length duration multiplier
+     --glitch-delay  head start of one line over the other
+   Bursts move things and never blink the text, so they stay under 3 flashes/s */
+
+.nn-glitch {
+  position: relative;
+  display: block;
+  width: fit-content; /* only as wide as the text, so a tear never cuts into what is beside it */
+  isolation: isolate;
+  font-kerning: none; /* keeps the glitch copies lined up with the split letters */
+}
+
+/* Two spare copies of the text. They only exist while a burst plays */
+.nn-glitch[data-glitch]::before,
+.nn-glitch[data-glitch]::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  white-space: pre; /* line breaks come from glitch.js (matchLines), so the copy always wraps like the text */
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ::before = cyan ghost behind the letters */
+.nn-glitch::before { z-index: -1; color: var(--nn-cyan); }
+
+/* ::after = cut pieces in front. The night background hides the real letters underneath */
+.nn-glitch::after {
+  color: var(--glitch-color, inherit); /* same color as the text it cuts */
+  background: var(--nn-bg);
+  text-shadow: -0.04em 0 var(--nn-cyan);
+}
+
+/* Shared timing for every burst */
+.nn-glitch[data-glitch]::before,
+.nn-glitch[data-glitch]::after,
+.nn-glitch[data-glitch] .nn-glitch__text {
+  animation-duration: calc(var(--nn-dur-glitch) * var(--glitch-length, 1));
+  animation-delay: var(--glitch-delay, 0s);
+  animation-timing-function: steps(1, end);
+}
+
+/* Ghost that jumps side to side. Shared by slice, tear and jolt */
+.nn-glitch:is([data-glitch="slice"], [data-glitch="tear"], [data-glitch="jolt"])::before { animation-name: nn-glitch-ghost; }
+@keyframes nn-glitch-ghost {
+  0%   { opacity: 1; transform: translateX(calc(var(--glitch-push) * 0.05em)); }
+  33%  { opacity: 1; transform: translateX(calc(var(--glitch-push) * -0.06em)); }
+  66%  { opacity: 1; transform: translateX(calc(var(--glitch-push) * 0.03em)); }
+}
+
+/* Slice: one thick strip slides out of place */
+.nn-glitch[data-glitch="slice"]::after { animation-name: nn-glitch-slice; }
+@keyframes nn-glitch-slice {
+  0%   { opacity: 1; clip-path: inset(22% 0 58% 0); transform: translateX(calc(var(--glitch-push) * 0.12em)); }
+  33%  { opacity: 1; clip-path: inset(56% 0 22% 0); transform: translateX(calc(var(--glitch-push) * -0.14em)); }
+  66%  { opacity: 1; clip-path: inset(40% 0 48% 0); transform: translateX(calc(var(--glitch-push) * 0.07em)); }
+}
+
+/* Tear: several thin strips rip at once. Each polygon draws three separate bands */
+.nn-glitch[data-glitch="tear"]::after { animation-name: nn-glitch-tear; }
+@keyframes nn-glitch-tear {
+  0%   { opacity: 1; transform: translateX(calc(var(--glitch-push) * 0.09em));
+         clip-path: polygon(0 16%, 100% 16%, 100% 23%, 0 23%, 0 44%, 100% 44%, 100% 48%, 0 48%, 0 70%, 100% 70%, 100% 80%, 0 80%); }
+  25%  { opacity: 1; transform: translateX(calc(var(--glitch-push) * -0.16em));
+         clip-path: polygon(0 26%, 100% 26%, 100% 30%, 0 30%, 0 52%, 100% 52%, 100% 62%, 0 62%, 0 78%, 100% 78%, 100% 82%, 0 82%); }
+  50%  { opacity: 1; transform: translateX(calc(var(--glitch-push) * 0.2em));
+         clip-path: polygon(0 18%, 100% 18%, 100% 20%, 0 20%, 0 36%, 100% 36%, 100% 46%, 0 46%, 0 66%, 100% 66%, 100% 69%, 0 69%); }
+  75%  { opacity: 1; transform: translateX(calc(var(--glitch-push) * -0.06em));
+         clip-path: polygon(0 30%, 100% 30%, 100% 38%, 0 38%, 0 58%, 100% 58%, 100% 61%, 0 61%, 0 74%, 100% 74%, 100% 79%, 0 79%); }
+}
+
+/* Split: the color layers drift apart and snap back, with no cuts */
+.nn-glitch[data-glitch="split"]::before { animation-name: nn-glitch-split; animation-timing-function: var(--nn-ease-out); }
+.nn-glitch[data-glitch="split"]::after {
+  z-index: -1;
+  color: var(--nn-rice);
+  background: none;
+  text-shadow: none;
+  animation-name: nn-glitch-split;
+  animation-timing-function: var(--nn-ease-out);
+  --glitch-side: -1; /* the rice copy goes the opposite way to the cyan one */
+}
+@keyframes nn-glitch-split {
+  0%   { opacity: 1; transform: none; }
+  40%, 70% { opacity: 1; transform: translate(calc(var(--glitch-push) * var(--glitch-side, 1) * 0.1em), calc(var(--glitch-side, 1) * 0.03em)); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Roll: a bent strip travels from top to bottom, like a worn VHS tape */
+.nn-glitch[data-glitch="roll"]::after { animation-name: nn-glitch-roll; animation-timing-function: linear; }
+@keyframes nn-glitch-roll {
+  from { opacity: 1; clip-path: inset(0 0 82% 0); transform: translateX(calc(var(--glitch-push) * 0.1em)); }
+  to   { opacity: 1; clip-path: inset(82% 0 0 0); transform: translateX(calc(var(--glitch-push) * 0.1em)); }
+}
+
+/* Jolt: the whole line gets knocked sideways */
+.nn-glitch[data-glitch="jolt"] .nn-glitch__text { animation-name: nn-glitch-jolt; }
+@keyframes nn-glitch-jolt {
+  0%   { transform: translateX(calc(var(--glitch-push) * -0.05em)) skewX(calc(var(--glitch-push) * 14deg)); }
+  33%  { transform: translateX(calc(var(--glitch-push) * 0.04em)) skewX(calc(var(--glitch-push) * -9deg)); }
+  66%  { transform: skewX(calc(var(--glitch-push) * 4deg)); }
+}
+
+/* Scramble: a letter hides and a cyan stand-in (data-glyph) shows in its place.
+   The real letter keeps its space, so nothing around it moves */
+.nn-glitch__char { position: relative; }
+.nn-glitch__char[data-glyph] { color: transparent; text-shadow: none; transition-duration: 0s; }
+.nn-glitch__char[data-glyph]::before {
+  content: attr(data-glyph);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 100%; /* keeps wide characters centered over narrow letters */
+  justify-items: center;
+  align-items: center;
+  color: var(--nn-cyan);
+}
+
+/* Not typed yet (typeIn in glitch.js): invisible, but its space is reserved */
+.nn-glitch__char.is-untyped { visibility: hidden; }
+
+/* Only the big sign glows. Headings use smaller stand-ins because their letters are narrower */
+.nn-sign .nn-glitch__char[data-glyph]::before { text-shadow: var(--nn-glow-cyan); }
+:is(h2, h3, .nn-gallery) .nn-glitch__char[data-glyph]::before { font-size: 0.8em; }
+
+/* ===== LANDING: STATIC ===== */
+
+/* Canvas the electric arcs are drawn on (js/sign-static.js) */
+.nn-landing__static { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ===== LANDING: LOADER ===== */
+
+/* Counter sits where the lead text will appear. Only shown while loading */
+.nn-loader { display: none; position: absolute; inset: 0 auto auto 0; margin: 0; }
+.nn-loader__count { color: var(--nn-text); }
+.is-loading .nn-loader { display: block; }
+
+/* While loading: hide the copy and show the sign as an unlit tube */
+.is-loading .nn-landing__reveal { visibility: hidden; animation: none; }
+.is-loading .nn-sign__text { color: var(--nn-steam); }
+.is-loading :is(.nn-sign__text, .nn-sign__char) { text-shadow: none; }
+.is-loading .nn-sign__char.is-lit { color: var(--nn-pink); text-shadow: var(--nn-glow-pink); }
+
+/* ===== LANDING: REDUCED MOTION ===== */
+
+/* Steady sign, no rain, no glitch. Hovered letters still answer in cyan */
+@media (prefers-reduced-motion: reduce) {
+  .nn-landing__rain,
+  .nn-landing__static,
+  .nn-glitch::before,
+  .nn-glitch::after { display: none; }
+  .nn-sign__char:hover { color: var(--nn-cyan); text-shadow: var(--nn-glow-cyan); }
+}
+
+/* ===== INTRO: PINNED SCENE ===== */
+
+/* Wraps the hero and the hanging sign. hanging-sign.js adds the classes:
+     is-pinned   the first screen stays put while the sign plays
+     is-dropped  the sign is down; the hero dims and only the name stays
+     is-lit      the sign has power
+   and two measurements:
+     --hero-lift  how far the name moves up to make room
+     --hang-top   length of the chains, from the top of the screen to the board
+   Without is-pinned the sign is a normal, lit block below the hero */
+.nn-intro { position: relative; isolation: isolate; }
+
+/* Scroll distance = one screen + the sign's time alone + one screen for the next section to cover it.
+   EDIT: 90svh = how much scrolling the sign hangs for before it gets covered */
+.nn-intro.is-pinned { height: calc(100svh + 90svh + 100svh); }
+.is-pinned .nn-intro__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+/* Dark sheet over the hero (name and rain). Fades in when the sign drops */
+.nn-landing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--nn-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nn-dur-slow) var(--nn-ease-out);
+}
+.is-dropped .nn-landing::after { opacity: 0.8; } /* EDIT: how dark the hero gets (0 = no change, 1 = darkest) */
+
+/* The name moves up to make room. The canvas moves with it to keep the electric static lined up */
+.nn-landing > .nn-container { position: relative; }
+.nn-landing > .nn-container,
+.nn-landing__static { transition: transform var(--nn-dur-slow) var(--nn-ease-out); }
+.is-dropped .nn-landing > .nn-container,
+.is-dropped .nn-landing__static { transform: translateY(var(--hero-lift, 0)); }
+
+/* Glow moves from the name to the hanging sign: one glowing headline at a time */
+.is-dropped .nn-sign__char:not(.is-charged) { text-shadow: none; }
+
+/* Everything except the name fades out */
+.nn-landing__label,
+.nn-landing__below,
+.nn-landing__cue { transition: opacity var(--nn-dur-base) var(--nn-ease-out); }
+.is-dropped .nn-landing__label,
+.is-dropped .nn-landing__below,
+.is-dropped .nn-landing__cue { opacity: 0; pointer-events: none; }
+
+/* ===== INTRO: HANGING SIGN ===== */
+
+.nn-hang { display: grid; justify-items: center; padding-bottom: var(--nn-space-8); }
+.is-pinned .nn-hang { position: absolute; inset: 0; align-items: start; padding: 0; pointer-events: none; }
+
+/* Swings from the top of the screen; the inner part moves up and down */
+.nn-hang__swing { transform-origin: 50% 0; }
+.nn-hang__drop { position: relative; padding-top: var(--hang-top, var(--nn-space-9)); }
+
+/* Chains. In the pinned scene they start above the screen, so a bounce never shows their ends */
+.nn-hang__chains {
+  --extra: 0px;
+  position: absolute;
+  top: calc(-1 * var(--extra));
+  left: 15%;
+  width: 70%;
+  height: calc(var(--hang-top, var(--nn-space-9)) + var(--extra));
+  color: var(--nn-smoke);
+}
+.is-pinned .nn-hang__chains { --extra: 50svh; }
+
+/* The board: dark metal plate with a neon tube running inside its edge */
+.nn-hang__board {
+  position: relative;
+  width: min(84vw, 34rem);
+  padding: clamp(var(--nn-space-4), 3.5vh, var(--nn-space-6)) var(--nn-space-5); /* slimmer on short screens */
+  background: var(--nn-surface);
+  border: var(--nn-border-width) solid var(--nn-border);
+  border-radius: var(--nn-radius-lg);
+  box-shadow: var(--nn-shadow-card);
+  text-align: center;
+}
+.nn-hang__board::before {
+  content: "";
+  position: absolute;
+  inset: var(--nn-space-3);
+  border: 3px solid var(--nn-pink);
+  border-radius: var(--nn-radius);
+  box-shadow: var(--nn-glow-box-pink);
+}
+.nn-hang__board p { max-width: none; margin: 0; }
+.nn-hang__now { font: 500 var(--nn-text-xl)/var(--nn-leading-snug) var(--nn-font-body); }
+.nn-hang__open {
+  display: block;
+  font: 400 min(var(--nn-text-hero), 14vh)/var(--nn-leading-tight) var(--nn-font-display);
+  text-transform: uppercase;
+  color: var(--nn-pink);
+}
+.is-lit .nn-hang__open { text-shadow: var(--nn-glow-pink); } /* only while the name is dimmed */
+.nn-hang__board .nn-hang__hours { margin-top: var(--nn-space-3); }
+
+/* Invisible handle over the whole board. Only there while the sign hangs in the pinned scene */
+.nn-hang__grab {
+  position: absolute;
+  inset: 0;
+  display: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: pan-y; /* sideways swipes swing the sign, up and down still scrolls the page */
+}
+.is-pinned .nn-hang__grab { display: block; }
+.is-dropped .nn-hang__grab { pointer-events: auto; }
+.nn-hang__grab:focus-visible { border-radius: inherit; }
+.is-held .nn-hang__grab { cursor: grabbing; }
+.is-held .nn-hang__board,
+.nn-hang__board:has(.nn-hang__grab:hover) { border-color: var(--nn-interactive); }
+
+/* No power yet: grey glass tubes */
+.is-pinned:not(.is-lit) .nn-hang__open { color: var(--nn-steam); }
+.is-pinned:not(.is-lit) .nn-hang__board::before { border-color: var(--nn-steam); box-shadow: none; }
+
+/* Power on: two dips, then steady (under 3 flashes per second) */
+.is-lit .nn-hang__open,
+.is-lit .nn-hang__board::before { animation: nn-power-on 900ms linear; }
+@keyframes nn-power-on {
+  0%, 30%, 62%, 100% { opacity: 1; }
+  15%, 48% { opacity: 0.6; }
+}
+
+/* ===== PANEL: shared base for full-screen page sections ===== */
+.nn-panel {
+  position: relative;
+  z-index: 1;
+  scroll-margin-top: calc(-1 * var(--nn-nav-height)); /* links land with the sign fully covered */
+  min-height: 100vh;
+  min-height: 100svh; /* fills the screen, so the first one fully covers the sign */
+  padding-block: var(--nn-space-8);
+  overflow-x: clip; /* a tear near the edge never makes the page scroll sideways */
+  background: var(--nn-bg); /* solid, so nothing behind shows through */
+  border-top: var(--nn-border-width) solid var(--nn-border);
+}
+@media (min-width: 900px) { .nn-panel { padding-block: var(--nn-space-9); } }
+
+/* The section right after the intro is pulled up one screen, so it slides over the pinned hero and sign like a sheet */
+.nn-intro.is-pinned + .nn-panel { margin-top: -100svh; box-shadow: var(--nn-shadow-card); }
+
+/* ===== ABOUT ===== */
+
+/* Centered vertically when the screen is taller than the content */
+.nn-about { display: grid; align-items: center; }
+
+/* Big heading beside the text; stacked on phones */
+.nn-about__intro { display: grid; gap: var(--nn-space-5); margin-bottom: var(--nn-space-8); }
+.nn-about__title { max-width: 9ch; margin-bottom: 0; }
+.nn-about__text { max-width: 34rem; }
+.nn-about__lead { font-size: var(--nn-text-xl); line-height: var(--nn-leading-snug); }
+.nn-about__text .nn-btn { margin-top: var(--nn-space-3); }
+
+/* Timeline: a glass tube with four stops. Runs down the left side on phones */
+.nn-night__title { margin-bottom: var(--nn-space-5); }
+.nn-night { --tube: 4px; --dot: 16px; display: grid; margin: 0; padding: 0; list-style: none; }
+.nn-night__stop { position: relative; padding: 0 0 var(--nn-space-6) var(--nn-space-6); }
+.nn-night__stop:last-child { padding-bottom: 0; }
+
+/* Tube from this stop to the next one */
+.nn-night__stop:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--nn-space-2);
+  bottom: calc(-1 * var(--nn-space-2));
+  left: calc((var(--dot) - var(--tube)) / 2);
+  width: var(--tube);
+  background: var(--nn-steam);
+}
+/* Dot on the stop */
+.nn-night__stop::after {
+  content: "";
+  position: absolute;
+  top: var(--nn-space-2);
+  left: 0;
+  width: var(--dot);
+  height: var(--dot);
+  background: var(--nn-bg);
+  border: var(--tube) solid var(--nn-smoke);
+  border-radius: var(--nn-radius-pill);
+}
+/* Open hours: the tube is lit */
+.nn-night__stop--open:not(:last-child)::before { background: var(--nn-pink); box-shadow: var(--nn-glow-box-pink); }
+.nn-night__stop--open::after,
+.nn-night__stop--open + .nn-night__stop::after { border-color: var(--nn-pink); }
+
+.nn-night__stop p { margin: 0; }
+.nn-night__stop .nn-night__time { margin-bottom: var(--nn-space-2); font: 400 var(--nn-text-2xl)/var(--nn-leading-tight) var(--nn-font-display); }
+.nn-night__what { font-weight: 500; }
+.nn-night__note { max-width: 26ch; color: var(--nn-text-muted); }
+
+@media (min-width: 900px) { /* EDIT: breakpoint where the timeline turns horizontal */
+  .nn-about__intro { grid-template-columns: 1fr 1fr; gap: var(--nn-space-7); }
+  .nn-night { grid-template-columns: repeat(4, 1fr); }
+  .nn-night__stop { padding: var(--nn-space-6) var(--nn-space-4) 0 0; }
+  .nn-night__stop:not(:last-child)::before {
+    top: calc((var(--dot) - var(--tube)) / 2);
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: var(--tube);
+  }
+  .nn-night__stop::after { top: 0; }
+}
+
+/* ===== GALLERY ===== */
+
+.nn-gallery { display: grid; align-content: center; gap: var(--nn-space-6); }
+
+/* One row, five columns on every screen size.
+   .nn-container in index.html sets the side gaps, so the row lines up with the caption */
+.nn-gallery__row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--nn-space-2);
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Fade up. Each frame gets a random delay from gallery.js */
+.nn-gallery__item.nn-reveal { transition-duration: var(--nn-dur-line); }
+.nn-gallery__item.is-waiting { transform: translateY(var(--nn-space-8)); }
+
+/* Placeholder rectangle. Holds a number now, a photo later */
+.nn-gallery__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(16rem, 56vh, 40rem); /* EDIT: frame height */
+  padding: 0;
+  overflow: hidden;
+  background: var(--nn-surface);
+  border: var(--nn-border-width) solid var(--nn-border);
+  border-radius: var(--nn-radius-sm);
+  color: var(--nn-text-muted);
+  cursor: pointer;
+  transition: background var(--nn-dur-base), border-color var(--nn-dur-base), color var(--nn-dur-base);
+}
+.nn-gallery__frame img { width: 100%; height: 100%; object-fit: cover; }
+.nn-gallery__num {
+  position: absolute;
+  inset: var(--nn-space-3) auto auto var(--nn-space-3);
+  font: 400 var(--nn-text-sm)/1 var(--nn-font-mono);
+  letter-spacing: var(--nn-tracking-mono);
+}
+/* The frame whose caption is showing */
+.nn-gallery__frame[aria-pressed="true"] { background: var(--nn-cyan-wash); border-color: var(--nn-interactive); color: var(--nn-interactive); }
+.nn-gallery__frame:focus-visible { border-radius: var(--nn-radius-sm); }
+
+/* Reserved height, so the page never jumps when a caption appears */
+.nn-gallery__caption { min-height: 9rem; }
+.nn-gallery__caption p { margin: 0; }
+.nn-gallery__title { font: 400 var(--nn-text-3xl)/var(--nn-leading-tight) var(--nn-font-display); }
+.nn-gallery__caption .nn-gallery__note { margin-top: var(--nn-space-3); font-size: var(--nn-text-lg); }
+
+/* ===== TONIGHT: menu highlights ===== */
+
+.nn-tonight__inner { display: grid; gap: var(--nn-space-7); }
+.nn-tonight__intro { align-self: start; }
+.nn-tonight__intro p { max-width: 36ch; margin-bottom: var(--nn-space-5); }
+
+/* Wall-board list: number, dish, price */
+.nn-board { margin: 0; padding: 0; list-style: none; }
+.nn-board__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--nn-space-2) var(--nn-space-4);
+  align-items: baseline;
+  padding-block: var(--nn-space-5);
+  border-bottom: var(--nn-border-width) dashed var(--nn-border);
+}
+.nn-board__row:first-child { border-top: var(--nn-border-width) dashed var(--nn-border); }
+.nn-board__num,
+.nn-board__price { font-family: var(--nn-font-mono); letter-spacing: var(--nn-tracking-mono); }
+.nn-board__num { color: var(--nn-text-muted); font-size: var(--nn-text-sm); }
+.nn-board__price { color: var(--nn-highlight); font-weight: 700; }
+.nn-board__name { margin: 0; }
+/* Body font here: the display font is too heavy to read at this size */
+.nn-board__ja { display: block; margin-top: var(--nn-space-1); color: var(--nn-text-muted); font: 400 var(--nn-text-sm)/var(--nn-leading-snug) var(--nn-font-body); }
+.nn-board__desc { grid-column: 2 / -1; margin: 0; }
+.nn-board__row .nn-badge { grid-column: 2 / -1; justify-self: start; }
+
+@media (min-width: 900px) { /* EDIT: breakpoint where the heading moves beside the list */
+  .nn-tonight__inner { grid-template-columns: 0.8fr 1.2fr; }
+}
+
+/* ===== TICKER: moving neon strip (js/ticker.js) ===== */
+
+/* Two pink tubes with lit text between them */
+.nn-ticker {
+  position: relative;
+  z-index: 1;
+  margin-block: var(--nn-space-6) var(--nn-space-8);
+  padding-block: var(--nn-space-4);
+  background: var(--nn-surface);
+  box-shadow: var(--nn-glow-box-pink);
+}
+.nn-ticker__track { display: flex; }
+.nn-ticker__group {
+  display: flex;
+  flex-wrap: wrap; /* standing still: every phrase stays readable */
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--nn-space-3) var(--nn-space-6);
+  flex: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--nn-gutter);
+  text-align: center;
+  color: var(--nn-pink);
+  font: 400 var(--nn-text-2xl)/var(--nn-leading-snug) var(--nn-font-display);
+  text-shadow: var(--nn-glow-pink); /* the one glowing line on this part of the page */
+  text-transform: uppercase;
+}
+.nn-ticker__mark { color: var(--nn-rice); text-shadow: none; }
+.nn-ticker:not(.is-moving) .nn-ticker__mark { display: none; } /* the marks only separate moving phrases */
+
+/* Moving: both copies sit side by side, at least one screen wide each. Sliding by exactly one copy
+   puts the second where the first began, so the restart is invisible */
+.nn-ticker.is-moving { overflow-x: clip; } /* sideways only, so the glow above and below still shows */
+.is-moving .nn-ticker__track { width: max-content; min-width: 200%; animation: nn-ticker var(--nn-dur-ticker) linear infinite; }
+.is-moving .nn-ticker__group { flex: 1 0 auto; flex-wrap: nowrap; width: auto; padding-inline: 0 var(--nn-space-6); white-space: nowrap; }
+.is-paused .nn-ticker__track { animation-play-state: paused; }
+@keyframes nn-ticker { to { transform: translateX(-50%); } }
+
+/* Covers the strip, so a click anywhere pauses it */
+.nn-ticker__toggle { position: absolute; inset: 0; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
+.nn-ticker__toggle:focus-visible { border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) { .nn-ticker__track { animation: none; } }
+
+/* ===== SCROLL REVEAL (js/reveal.js) ===== */
+.nn-reveal { transition: opacity var(--nn-dur-slow) var(--nn-ease-out), transform var(--nn-dur-slow) var(--nn-ease-out); }
+.nn-reveal.is-waiting { opacity: 0; transform: translateY(12px); }
+
+/* ===== NEON BOWLS: broken background signs (js/neon-bowls.js) ===== */
+
+/* Makes a section the frame for its bowls */
+.nn-has-bowls { position: relative; z-index: 1; }
+
+/* Sits between the section's background and its content */
+.nn-bowls { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nn-bowls__bowl { position: absolute; }
+
+/* Dead tube until it is scrolled to */
+.nn-bowls__bowl img { width: 100%; height: auto; opacity: 0.12; filter: var(--nn-glow-drop-pink); }
+.nn-bowls__bowl.is-on img { opacity: 1; }
+
+/* First it struggles to start, then it stays on but misfires from time to time.
+   Dips are uneven so it looks broken, and stay under 3 full flashes per second */
+.nn-bowls__bowl.is-on img {
+  animation:
+    nn-bowl-start-a var(--nn-dur-flicker) linear var(--bowl-delay) backwards,
+    nn-bowl-stutter var(--bowl-stutter) linear calc(var(--bowl-delay) + var(--nn-dur-flicker)) infinite;
+}
+.nn-bowls__bowl--b.is-on img { animation-name: nn-bowl-start-b, nn-bowl-stutter; }
+
+/* Pattern A: quick spark, long dark gap, then it catches */
+@keyframes nn-bowl-start-a {
+  0%, 6%   { opacity: 0.12; }
+  7%, 11%  { opacity: 0.9; }
+  12%, 38% { opacity: 0.12; }
+  39%, 48% { opacity: 0.7; }
+  49%, 57% { opacity: 0.2; }
+  58%, 76% { opacity: 1; }
+  77%, 82% { opacity: 0.3; }
+  83%, 100% { opacity: 1; }
+}
+/* Pattern B: slow dim glow that keeps cutting out */
+@keyframes nn-bowl-start-b {
+  0%       { opacity: 0.12; }
+  22%      { opacity: 0.45; }
+  23%, 34% { opacity: 0.12; }
+  35%, 44% { opacity: 1; }
+  45%, 63% { opacity: 0.18; }
+  64%      { opacity: 0.6; }
+  78%      { opacity: 0.85; }
+  79%, 86% { opacity: 0.25; }
+  87%, 100% { opacity: 1; }
+}
+/* Misfire: one deep cut and one weak moment per loop */
+@keyframes nn-bowl-stutter {
+  0%, 46%  { opacity: 1; }
+  47%, 49% { opacity: 0.2; }
+  50%, 81% { opacity: 1; }
+  82%, 84% { opacity: 0.55; }
+  85%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .nn-bowls__bowl img { opacity: 1; animation: none; } }

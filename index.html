@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<!--
+  index.html — Neon Noodle home page
+  Sections: navbar, landing (a short loader that becomes the hero), hanging "Now open" sign, about, gallery, tonight's bowls, moving neon strip
+  Depends on: css/tokens.css, base.css, components.css, sections.css · js/main.js
+  Edit copy: search "EDIT:" · Edit colors/fonts: css/tokens.css
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- EDIT: page title and search description -->
+  <title>Neon Noodle — late-night ramen</title>
+  <meta name="description" content="Late-night ramen in a neon-lit alley in Poblacion. Eighteen-hour broth, twelve counter seats, open 6PM to 3AM.">
+
+  <!-- Runs before first paint so the landing never flashes before the loader.
+       Skipped on repeat views and for reduced motion. The timeout reveals the page if main.js fails -->
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Keeps the navbar hidden until hanging-sign.js has chosen the layout
+      if (!reduced) root.classList.add('nav-waiting');
+      setTimeout(() => root.classList.remove('is-loading', 'nav-waiting'), 5000);
+
+      let seen = false;
+      try { seen = sessionStorage.getItem('nn-intro') === 'seen'; } catch { /* storage blocked: play it */ }
+      if (!seen && !reduced) root.classList.add('is-loading');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="nn-skip" href="#main">Skip to content</a>
+
+  <!-- ===== NAVBAR: comes in together with the "Now open" sign ===== -->
+  <header class="nn-nav">
+    <div class="nn-container nn-nav__inner">
+      <a class="nn-nav__logo nn-nav__item" href="index.html">Neon Noodle</a>
+      <button class="nn-btn nn-btn--outline nn-nav__toggle nn-nav__item" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <!-- EDIT: navbar links -->
+      <nav class="nn-nav__links" id="nav-links" aria-label="Main">
+        <a class="nn-nav__link nn-nav__item" href="#about">About</a>
+        <a class="nn-nav__link nn-nav__item" href="#tonight">Tonight</a>
+        <a class="nn-nav__link nn-nav__item" href="menu.html">Full menu</a>
+        <a class="nn-nav__link nn-nav__item" href="visit.html">Visit</a>
+        <a class="nn-btn nn-btn--primary nn-nav__item" href="menu.html#builder">Build a bowl</a>
+      </nav>
+    </div>
+  </header>
+  <!-- ===== /NAVBAR ===== -->
+
+  <main id="main">
+    <!-- ===== INTRO: first screen, pinned while the sign drops (js/hanging-sign.js) ===== -->
+    <div class="nn-intro">
+      <div class="nn-intro__stage">
+        <!-- ===== LANDING: glitching neon sign, static on hover ===== -->
+        <section class="nn-landing" aria-labelledby="landing-title">
+          <!-- Decorative rain (animated in sections.css, off for reduced motion) -->
+          <div class="nn-landing__rain" aria-hidden="true"></div>
+
+          <div class="nn-container">
+            <!-- EDIT: opening hours and address -->
+            <p class="nn-label nn-landing__label nn-landing__reveal">Open 6PM – 3AM · Alley 9, Poblacion</p>
+
+            <!-- Screen readers get the plain name; the split, glitching letters are visual only.
+                 EDIT: sign text — change it in all three places (sr-only, data-text, text) -->
+            <h1 class="nn-sign" id="landing-title">
+              <span class="sr-only">Neon Noodle</span>
+              <span class="nn-sign__line nn-glitch" data-text="Neon" aria-hidden="true"><span class="nn-sign__text nn-glitch__text">Neon</span></span>
+              <span class="nn-sign__line nn-glitch" data-text="Noodle" aria-hidden="true"><span class="nn-sign__text nn-glitch__text">Noodle</span></span>
+            </h1>
+
+            <div class="nn-landing__below">
+              <!-- Loader counter, filled in by js/loader.js -->
+              <p class="nn-label nn-loader" aria-hidden="true">Warming the broth <span class="nn-loader__count">000%</span></p>
+
+              <!-- EDIT: lead text and buttons -->
+              <p class="nn-landing__lead nn-landing__reveal">Slurp under the neon. The broth’s been going since breakfast.</p>
+              <div class="nn-landing__actions nn-landing__reveal">
+                <a class="nn-btn nn-btn--primary" href="menu.html">Order a bowl</a>
+                <a class="nn-btn nn-btn--outline" href="visit.html">Find the alley</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- EDIT: scroll cue text -->
+          <a class="nn-label nn-landing__cue nn-landing__reveal" href="#about">Scroll to step inside <span aria-hidden="true">↓</span></a>
+
+          <!-- Electric arcs are drawn here by js/sign-static.js -->
+          <canvas class="nn-landing__static" aria-hidden="true"></canvas>
+        </section>
+        <!-- ===== /LANDING ===== -->
+
+        <!-- ===== HANGING SIGN: drops in on the first scroll ===== -->
+        <div class="nn-hang">
+          <div class="nn-hang__swing">
+            <div class="nn-hang__drop">
+              <!-- Two chains, drawn by repeating one pair of links -->
+              <svg class="nn-hang__chains" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id="nn-chain" width="12" height="28" patternUnits="userSpaceOnUse">
+                    <rect x="3" y="1" width="6" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M6 14v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                  </pattern>
+                </defs>
+                <rect width="12" height="100%" fill="url(#nn-chain)"/>
+                <svg x="100%" overflow="visible"><rect x="-12" width="12" height="100%" fill="url(#nn-chain)"/></svg>
+              </svg>
+              <!-- EDIT: sign text and hours -->
+              <div class="nn-hang__board">
+                <p class="nn-hang__now">Now <strong class="nn-hang__open">Open</strong></p>
+                <p class="nn-label nn-hang__hours"><span lang="ja" aria-hidden="true">営業中 ·</span> Till 3AM</p>
+                <!-- Covers the board so it can be held and swung (js/hanging-sign.js) -->
+                <button class="nn-hang__grab" type="button" aria-label="Swing the sign. Use the left and right arrow keys"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ===== /HANGING SIGN ===== -->
+      </div>
+    </div>
+    <!-- ===== /INTRO ===== -->
+
+    <!-- ===== ABOUT: who we are + timeline of one night, slides up and covers the hero and the sign ===== -->
+    <!-- data-neon-bowls="2": at most two flickering bowls in the background (js/neon-bowls.js) -->
+    <section class="nn-panel nn-about nn-has-bowls" data-neon-bowls="2" id="about" aria-labelledby="about-title">
+      <div class="nn-container">
+        <!-- EDIT: about text -->
+        <div class="nn-about__intro">
+          <div>
+            <p class="nn-label">About Neon Noodle</p>
+            <h2 class="nn-about__title" id="about-title">Somewhere warm at 2AM</h2>
+          </div>
+          <div class="nn-about__text">
+            <p class="nn-about__lead">Neon Noodle is a twelve-seat ramen bar down a wet alley in Poblacion. We open when everyone else is closing up.</p>
+            <p>There’s one cook, one pot and a cat called Miso asleep by the register. Come after the late shift, the gig or the breakup. By your second visit, the cook knows your order.</p>
+            <a class="nn-btn nn-btn--outline" href="visit.html">Find the alley</a>
+          </div>
+        </div>
+
+        <!-- Timeline. The neon line is lit between --open stops, i.e. while the bar is open
+             EDIT: times and notes -->
+        <h3 class="nn-night__title" id="night-title">One pot, one night</h3>
+        <ol class="nn-night" aria-labelledby="night-title">
+          <li class="nn-night__stop" data-reveal>
+            <p class="nn-night__time">9AM</p>
+            <p class="nn-night__what">The broth goes on</p>
+            <p class="nn-night__note">Pork bones, low heat. Nobody rushes it.</p>
+          </li>
+          <li class="nn-night__stop nn-night__stop--open" data-reveal>
+            <p class="nn-night__time">6PM</p>
+            <p class="nn-night__what">The sign lights up</p>
+            <p class="nn-night__note">Twelve seats, no reservations.</p>
+          </li>
+          <li class="nn-night__stop nn-night__stop--open" data-reveal>
+            <p class="nn-night__time">2:45AM</p>
+            <p class="nn-night__what">Last call</p>
+            <p class="nn-night__note">Miso doesn’t negotiate.</p>
+          </li>
+          <li class="nn-night__stop" data-reveal>
+            <p class="nn-night__time">3AM</p>
+            <p class="nn-night__what">Lights out</p>
+            <p class="nn-night__note">Eighteen hours in, the pot gets a rest.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <!-- ===== /ABOUT ===== -->
+
+    <!-- ===== GALLERY: what goes in the bowl, five photo frames, caption scrambles in on hover (js/gallery.js) ===== -->
+    <section class="nn-panel nn-gallery" id="gallery" aria-labelledby="gallery-title">
+      <h2 class="sr-only" id="gallery-title">What goes in the bowl</h2>
+
+      <!-- EDIT: captions are data-title and data-note.
+           To add a photo, replace the number <span> with:
+           <img src="assets/img/broth.webp" alt="" width="600" height="900" loading="lazy">
+           (alt stays empty because the button's aria-label already names it) -->
+      <ul class="nn-container nn-gallery__row">
+        <li class="nn-gallery__item" data-reveal>
+          <button class="nn-gallery__frame" type="button" aria-pressed="false" aria-label="Photo 1: The broth"
+            data-title="The broth" data-note="Pork bones, eighteen hours, low heat. It clings to the spoon.">
+            <span class="nn-gallery__num" aria-hidden="true">01</span>
+          </button>
+        </li>
+        <li class="nn-gallery__item" data-reveal>
+          <button class="nn-gallery__frame" type="button" aria-pressed="false" aria-label="Photo 2: The noodles"
+            data-title="The noodles" data-note="Pulled by hand, boiled for a minute. Slurp loudly.">
+            <span class="nn-gallery__num" aria-hidden="true">02</span>
+          </button>
+        </li>
+        <li class="nn-gallery__item" data-reveal>
+          <button class="nn-gallery__frame" type="button" aria-pressed="false" aria-label="Photo 3: The chashu"
+            data-title="The chashu" data-note="Pork belly, rolled, braised, then torched till the edges crackle.">
+            <span class="nn-gallery__num" aria-hidden="true">03</span>
+          </button>
+        </li>
+        <li class="nn-gallery__item" data-reveal>
+          <button class="nn-gallery__frame" type="button" aria-pressed="false" aria-label="Photo 4: The egg"
+            data-title="The egg" data-note="Soaked in soy overnight. The yolk stays soft and golden.">
+            <span class="nn-gallery__num" aria-hidden="true">04</span>
+          </button>
+        </li>
+        <li class="nn-gallery__item" data-reveal>
+          <button class="nn-gallery__frame" type="button" aria-pressed="false" aria-label="Photo 5: The chili oil"
+            data-title="The chili oil" data-note="Red, smoky, a little rude. Start with one spoon.">
+            <span class="nn-gallery__num" aria-hidden="true">05</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nn-container nn-gallery__caption">
+        <!-- EDIT: hint shown until the first frame is chosen -->
+        <p class="nn-label nn-gallery__hint">Pick a frame</p>
+        <p class="sr-only nn-gallery__spoken" aria-live="polite"></p>
+        <p class="nn-gallery__title nn-glitch" aria-hidden="true"></p>
+        <p class="nn-gallery__note nn-glitch" aria-hidden="true"></p>
+      </div>
+    </section>
+    <!-- ===== /GALLERY ===== -->
+
+    <!-- ===== TONIGHT: menu highlights ===== -->
+    <!-- data-neon-bowls: js/neon-bowls.js scatters flickering bowls in the background -->
+    <section class="nn-panel nn-tonight nn-has-bowls" data-neon-bowls id="tonight" aria-labelledby="tonight-title">
+      <div class="nn-container nn-tonight__inner">
+        <!-- EDIT: heading, text and link -->
+        <div class="nn-tonight__intro">
+          <h2 id="tonight-title">On the counter tonight</h2>
+          <p>Four bowls, one cook, twelve seats. Shake off the rain and pick one.</p>
+          <a class="nn-btn nn-btn--outline" href="menu.html">See the full menu</a>
+        </div>
+
+        <!-- EDIT: dishes and prices -->
+        <ol class="nn-board">
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">01</span>
+            <h3 class="nn-board__name">Midnight Tonkotsu <span class="nn-board__ja" lang="ja">真夜中豚骨</span></h3>
+            <span class="nn-board__price">₱420</span>
+            <p class="nn-board__desc">Pork bone broth, torched chashu, ajitama egg, black garlic oil.</p>
+            <span class="nn-badge">Chef’s pick</span>
+          </li>
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">02</span>
+            <h3 class="nn-board__name">Alley Shoyu <span class="nn-board__ja" lang="ja">醤油</span></h3>
+            <span class="nn-board__price">₱380</span>
+            <p class="nn-board__desc">Dark soy broth, chicken, bamboo shoots, nori.</p>
+          </li>
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">03</span>
+            <h3 class="nn-board__name">Slow Burn Miso <span class="nn-board__ja" lang="ja">辛味噌</span></h3>
+            <span class="nn-board__price">₱400</span>
+            <p class="nn-board__desc">Red miso broth, minced pork, sweet corn, chili oil.</p>
+            <span class="nn-badge">Spicy</span>
+          </li>
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">04</span>
+            <h3 class="nn-board__name">Quiet Shio <span class="nn-board__ja" lang="ja">塩</span></h3>
+            <span class="nn-board__price">₱360</span>
+            <p class="nn-board__desc">Sea salt and kelp broth, tofu, mushrooms, spring onion.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <!-- ===== /TONIGHT ===== -->
+
+    <!-- ===== TICKER: neon strip that scrolls right to left without end (js/ticker.js) ===== -->
+    <div class="nn-ticker">
+      <div class="nn-ticker__track">
+        <!-- EDIT: the phrases. Write them once; the script makes the second copy -->
+        <p class="nn-ticker__group">
+          <span>Open till 3AM</span> <span class="nn-ticker__mark" lang="ja" aria-hidden="true">麺</span>
+          <span>Slurp loudly</span> <span class="nn-ticker__mark" lang="ja" aria-hidden="true">麺</span>
+          <span>Eighteen-hour broth</span> <span class="nn-ticker__mark" lang="ja" aria-hidden="true">麺</span>
+          <span>Twelve seats</span> <span class="nn-ticker__mark" lang="ja" aria-hidden="true">麺</span>
+          <span>Last call 2:45AM</span> <span class="nn-ticker__mark" lang="ja" aria-hidden="true">麺</span>
+        </p>
+      </div>
+    </div>
+    <!-- ===== /TICKER ===== -->
+  </main>
+</body>
+</html>

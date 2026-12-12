@@ -1,0 +1,83 @@
+/* ==========================================================================
+   base.css — reset, element defaults and small helpers
+   All values come from tokens.css. Change brand values there, not here.
+   ========================================================================== */
+
+/* ===== RESET + PAGE ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--nn-bg); color: var(--nn-text); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  font: var(--nn-text-base)/var(--nn-leading-body) var(--nn-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+
+/* Keeps focused items from hiding under the navbar */
+html { scroll-padding-top: var(--nn-nav-height); }
+
+/* ===== TYPE ===== */
+h1, h2, h3 {
+  margin: 0 0 var(--nn-space-4);
+  font-family: var(--nn-font-display);
+  font-weight: 400; /* Dela Gothic One only has one weight */
+  line-height: var(--nn-leading-tight);
+}
+h1 { font-size: var(--nn-text-hero); }
+h2 { font-size: var(--nn-text-3xl); }
+h3 { font-size: var(--nn-text-xl); line-height: var(--nn-leading-snug); }
+p { margin: 0 0 var(--nn-space-4); max-width: 65ch; }
+a { color: var(--nn-interactive); text-underline-offset: 0.2em; }
+a:hover { text-shadow: var(--nn-glow-cyan); }
+::selection { background: var(--nn-pink); color: var(--nn-on-neon); }
+
+/* ===== FOCUS ===== */
+
+/* Cyan ring. The transparent outline becomes visible in Windows high-contrast mode */
+:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--nn-focus-ring);
+  border-radius: var(--nn-radius-sm);
+}
+
+/* ===== HELPERS ===== */
+
+/* Centered page column */
+.nn-container { width: min(100% - 2 * var(--nn-gutter), var(--nn-container)); margin-inline: auto; }
+
+/* Small uppercase mono label */
+.nn-label {
+  font: 700 var(--nn-text-xs)/var(--nn-leading-snug) var(--nn-font-mono);
+  letter-spacing: var(--nn-tracking-label);
+  text-transform: uppercase;
+  color: var(--nn-text-muted);
+}
+
+/* Hidden on screen, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Skip link: off screen until it receives keyboard focus */
+.nn-skip {
+  position: absolute;
+  inset: var(--nn-space-4) auto auto var(--nn-space-4);
+  z-index: var(--nn-z-overlay);
+  padding: var(--nn-space-3) var(--nn-space-4);
+  background: var(--nn-surface);
+  border-radius: var(--nn-radius);
+}
+.nn-skip:not(:focus) { transform: translateY(-300%); }
+
+/* ===== REDUCED MOTION ===== */
+
+/* Turns off every animation on the site for people who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
