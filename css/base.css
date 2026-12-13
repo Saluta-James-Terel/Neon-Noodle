@@ -13,6 +13,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; } /* wins over display: flex and grid in other files */
 
 /* Keeps focused items from hiding under the navbar */
 html { scroll-padding-top: var(--nn-nav-height); }

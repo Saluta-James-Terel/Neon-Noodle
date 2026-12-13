@@ -4,6 +4,7 @@
  * - data-neon-bowls="2" limits that section to two bowls. Leave it empty to use them all
  * - Position, size, tilt and opacity are random on every visit
  * - Bowls look for empty space first. One that lands behind text is kept very faint
+ * - If text in the section moves, it can send "nn:textmoved" and bowls now behind text turn faint
  * - Each bowl is almost dead until it is scrolled to, then flickers on like a broken light
  * - With reduced motion the bowls are simply lit, with no flicker
  * Edit the flicker itself: "NEON BOWLS" in css/sections.css
@@ -24,6 +25,7 @@ const CONFIG = {
   flipChance: 0.5,                  // EDIT: chance that a bowl is mirrored (0 to 1)
   stutter: [14, 28],                // EDIT: seconds between misfires. Higher = calmer
   textGap: 14,                      // EDIT: free space to keep around text, in px
+  settleMs: 550,                    // wait for moving text to arrive before checking it (just over --nn-dur-slow)
   tries: 80,                        // random spots tested per bowl; the emptiest one wins
 };
 
@@ -93,6 +95,7 @@ function scatter(section) {
   layer.className = 'nn-bowls';
   layer.setAttribute('aria-hidden', 'true');
   section.prepend(layer);
+  let placed = []; // spots of the current bowls, see place()
 
   // Power a bowl while it is on screen, so it flickers again each time you come back to it
   const observer = new IntersectionObserver((entries) => {
@@ -108,7 +111,7 @@ function scatter(section) {
     layer.replaceChildren();
     const origin = section.getBoundingClientRect();
     const texts = textBoxes(section, origin);
-    const placed = [];
+    placed = [];
 
     // Biggest first: they are the hardest to fit
     const limit = Number(section.dataset.neonBowls) || Infinity;
@@ -133,14 +136,17 @@ function scatter(section) {
         if (best.cost === 0) break;
       }
       placed.push(best);
-      layer.append(makeBowl(best, origin));
+      best.bright = between(CONFIG.opacity).toFixed(2);
+      best.faint = between(CONFIG.behindText).toFixed(2);
+      best.bowl = makeBowl(best, origin);
+      layer.append(best.bowl);
     });
     for (const bowl of layer.children) observer.observe(bowl);
   }
 
   /**
    * Build one bowl element with its random look and flicker timing.
-   * @param {object} spot - box around the bowl (x, y, w, h), its real width and height, tilt and onText
+   * @param {object} spot - box around the bowl (x, y, w, h), its real width and height, tilt, onText, bright and faint
    * @param {DOMRect} origin - box of the section
    * @returns {HTMLElement}
    */
@@ -152,7 +158,7 @@ function scatter(section) {
     bowl.style.width = `${(spot.width / origin.width) * 100}%`;
     bowl.style.rotate = `${spot.tilt.toFixed(1)}deg`;
     if (Math.random() < CONFIG.flipChance) bowl.style.scale = '-1 1';
-    bowl.style.opacity = between(spot.onText ? CONFIG.behindText : CONFIG.opacity).toFixed(2);
+    bowl.style.opacity = spot.onText ? spot.faint : spot.bright;
     // Different timing for each bowl, so they never flicker in step
     bowl.style.setProperty('--bowl-delay', `${between([0, 900]).toFixed(0)}ms`);
     bowl.style.setProperty('--bowl-stutter', `${between(CONFIG.stutter).toFixed(1)}s`);
@@ -165,6 +171,23 @@ function scatter(section) {
     bowl.append(img);
     return bowl;
   }
+
+  /**
+   * Check which bowls are behind text now. Those turn faint, the others get their brightness back.
+   * @returns {void}
+   */
+  function dim() {
+    const texts = textBoxes(section, section.getBoundingClientRect());
+    for (const spot of placed) {
+      const onText = texts.some((box) => overlap(spot, box) > 0);
+      spot.bowl.style.opacity = onText ? spot.faint : spot.bright;
+    }
+  }
+  let dimTimer = 0;
+  section.addEventListener('nn:textmoved', () => {
+    clearTimeout(dimTimer);
+    dimTimer = setTimeout(dim, CONFIG.settleMs);
+  });
 
   // Wait for the fonts, because they change where the text sits
   document.fonts.ready.then(() => {

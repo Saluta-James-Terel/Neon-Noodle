@@ -10,7 +10,7 @@ import { between, hideLetters, pick, playGlitch, preloadGlyphs, splitLetters, ty
 
 /* ===== CONFIG ===== */
 const CONFIG = {
-  headings: ':is(h2, h3):not(.sr-only)', // EDIT: which headings get the effect
+  headings: ':is(h2, h3):not(.sr-only, .nn-footer__title)', // EDIT: which headings get the effect (footer titles are small labels, so they stay still)
   together: true,           // EDIT: true = tear and scramble at once, false = one of them at random
   smallStrength: 2,         // EDIT: tear strength on h3. Small text needs a bigger push to be noticed
   enterDelayMs: 150,        // EDIT: wait before typing starts, so a menu row can fade in first

@@ -98,6 +98,7 @@
   --nn-dur-glitch: 600ms;                             /* average length of one glitch burst */
   --nn-dur-flicker: 2600ms;                           /* broken-light start-up of the neon bowls */
   --nn-dur-line: 800ms;                               /* navbar border drawing from the middle */
+  --nn-dur-flip: 700ms;                               /* house rules: one card dealing or turning over */
   --nn-dur-rain: 6s;                                  /* one rain loop */
   --nn-dur-ticker: 32s;                               /* neon strip: time for one full pass. Higher = slower */
   --nn-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

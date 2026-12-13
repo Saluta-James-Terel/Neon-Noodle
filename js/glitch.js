@@ -1,10 +1,10 @@
 /**
- * glitch.js — shared glitch tools for the neon sign and the section headings
+ * glitch.js — shared glitch tools for the neon sign, section headings, photo captions and neon strip
  * - splitLetters(): wraps each letter in a span, needed by "scramble"
  * - playGlitch(): plays one burst on one .nn-glitch element
  * - hideLetters() + typeIn(): scrambles a text in letter by letter, as if it is being typed
  * The look of each type is in css/sections.css, "GLITCH"
- * Used by: main.js, sign-glitch.js, heading-glitch.js
+ * Used by: main.js, sign-glitch.js, heading-glitch.js, gallery.js, ticker.js
  */
 
 /* ===== CONFIG ===== */

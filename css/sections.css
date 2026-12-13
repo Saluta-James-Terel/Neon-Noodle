@@ -1,7 +1,7 @@
 /* ==========================================================================
    sections.css — page sections
    Order: navbar · landing (layout · rain · sign · glitch · static · loader · reduced motion)
-          intro (pinned scene · hanging sign) · panel (shared) · about · gallery · tonight · ticker · scroll reveal · neon bowls
+          intro (pinned scene · hanging sign) · panel (shared) · about · gallery · tonight · ticker · house rules · word wall · scroll reveal · neon bowls · footer
    All values come from tokens.css. Change brand values there, not here.
    The loader works through one class: <html class="is-loading">.
    ========================================================================== */
@@ -300,9 +300,9 @@ body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on
 /* Not typed yet (typeIn in glitch.js): invisible, but its space is reserved */
 .nn-glitch__char.is-untyped { visibility: hidden; }
 
-/* Only the big sign glows. Headings use smaller stand-ins because their letters are narrower */
-.nn-sign .nn-glitch__char[data-glyph]::before { text-shadow: var(--nn-glow-cyan); }
-:is(h2, h3, .nn-gallery) .nn-glitch__char[data-glyph]::before { font-size: 0.8em; }
+/* Only the big sign and the ticker glow. Headings and the ticker use smaller stand-ins because their letters are narrower */
+:is(.nn-sign, .nn-ticker) .nn-glitch__char[data-glyph]::before { text-shadow: var(--nn-glow-cyan); }
+:is(h2, h3, .nn-gallery, .nn-ticker) .nn-glitch__char[data-glyph]::before { font-size: 0.8em; }
 
 /* ===== LANDING: STATIC ===== */
 
@@ -671,6 +671,173 @@ body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on
 
 @media (prefers-reduced-motion: reduce) { .nn-ticker__track { animation: none; } }
 
+/* ===== HOUSE RULES: card fan (js/house-rules.js) ===== */
+
+/* All sizes follow the card width, so the fan keeps its shape on every screen.
+   Phones: two small fans of two. Wide screens: one fan of four (below) */
+.nn-rules {
+  --card-w: min(39vw, 14rem);           /* EDIT: card width on phones */
+  --card-h: calc(var(--card-w) * 1.5);
+  --pivot: calc(var(--card-w) * 8.3);   /* distance from a card to the point the fan turns around. Higher = wider gaps */
+  --hold: 150svh;                       /* EDIT: how much scrolling the section stays put for while the cards flip */
+  padding-block: 0;
+  border-top: 0; /* the neon strip above already closes the last section */
+}
+.nn-rules__stage {
+  position: relative;
+  isolation: isolate; /* keeps the light beams between the background and the cards */
+  display: grid;
+  align-content: center;
+  gap: var(--nn-space-5);
+  min-height: 100svh;
+  padding-block: calc(var(--nn-nav-height) + var(--nn-space-4)) var(--nn-space-5);
+}
+/* Canvas for the light beams (js/light-beams.js). Covers the whole stage, behind everything */
+.nn-rules__beams { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+.nn-rules__intro { text-align: center; }
+.nn-rules__intro h2 { margin-bottom: var(--nn-space-3); }
+.nn-rules__intro p { margin: 0 auto; }
+.nn-rules__intro .nn-glitch { margin-inline: auto; }
+
+/* Live: the stage sticks while the empty space below it scrolls past */
+.nn-rules.is-live .nn-rules__stage { position: sticky; top: var(--pin-top, 0); }
+.nn-rules.is-live::after { content: ""; display: block; height: var(--hold); }
+
+.nn-rules__fan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: var(--nn-space-4);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cards of one fan start on the same spot. Turning them around a far point below spreads them out */
+.nn-rule {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 60rem;
+  transform: rotate(var(--angle));
+  transform-origin: 50% calc(50% + var(--pivot));
+}
+.nn-rule:nth-child(-n + 2) { grid-row: 1; }
+.nn-rule:nth-child(n + 3) { grid-row: 2; }
+.nn-rule:nth-child(odd) { --angle: -4deg; }
+.nn-rule:nth-child(even) { --angle: 4deg; }
+
+@media (min-width: 900px) { /* EDIT: breakpoint where the four cards share one fan */
+  .nn-rules { --card-w: min(17vw, 30svh, 15rem); --pivot: calc(var(--card-w) * 7.4); }
+  .nn-rules__fan { padding-bottom: calc(var(--card-w) * 0.35); } /* the outer cards hang lower */
+  .nn-rule:nth-child(n) { grid-row: 1; }
+  .nn-rule:nth-child(1) { --angle: -15deg; }
+  .nn-rule:nth-child(2) { --angle: -5deg; }
+  .nn-rule:nth-child(3) { --angle: 5deg; }
+  .nn-rule:nth-child(4) { --angle: 15deg; }
+}
+
+/* Dealing: from one stack into the fan, left to right */
+.is-live .nn-rule { transition: transform var(--nn-dur-flip) var(--nn-ease-out), opacity var(--nn-dur-base); }
+.nn-rule:nth-child(2) { transition-delay: calc(var(--nn-dur-fast) * 1); }
+.nn-rule:nth-child(3) { transition-delay: calc(var(--nn-dur-fast) * 2); }
+.nn-rule:nth-child(4) { transition-delay: calc(var(--nn-dur-fast) * 3); }
+.is-live:not(.is-dealt) .nn-rule { opacity: 0; transform: translateY(40%) rotate(0deg); }
+
+/* Flipping: the text side is the resting side, so it shows when the script is off */
+.nn-rule__card { position: relative; height: 100%; transform-style: preserve-3d; }
+.is-live .nn-rule__card { transition: transform var(--nn-dur-flip) var(--nn-ease-out); }
+.is-live .nn-rule:not(.is-flipped) .nn-rule__card { transform: rotateY(-180deg); }
+
+.nn-rule__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--card-w) * 0.1);
+  background: var(--nn-surface);
+  border: var(--nn-border-width) solid var(--nn-border);
+  border-radius: var(--nn-radius);
+  box-shadow: var(--nn-shadow-card);
+  backface-visibility: hidden;
+}
+
+/* Front: number in two corners like a playing card, big kanji, its meaning */
+.nn-rule__face--front { align-items: center; justify-content: center; gap: var(--nn-space-2); transform: rotateY(180deg); }
+.nn-rule__num {
+  position: absolute;
+  inset: calc(var(--card-w) * 0.07) auto auto calc(var(--card-w) * 0.08);
+  color: var(--nn-text-muted);
+  font: 400 var(--nn-text-sm)/1 var(--nn-font-mono);
+  letter-spacing: var(--nn-tracking-mono);
+}
+.nn-rule__num--end { inset: auto calc(var(--card-w) * 0.08) calc(var(--card-w) * 0.07) auto; transform: rotate(180deg); }
+.nn-rule__kanji { color: var(--nn-pink); font: 400 calc(var(--card-w) * 0.56)/1 var(--nn-font-display); }
+.nn-rule__word { font: 400 var(--nn-text-xl)/var(--nn-leading-snug) var(--nn-font-display); }
+
+/* Back: lighter card with a pink edge, rule at the bottom */
+.nn-rule__face--back { background: var(--nn-steam); border-color: var(--nn-pink); }
+.nn-rule__face--back p { margin: 0; }
+.nn-rule__face--back .nn-rule__title {
+  margin-block: auto var(--nn-space-2);
+  font: 400 clamp(var(--nn-text-base), calc(var(--card-w) * 0.125), var(--nn-text-2xl))/var(--nn-leading-snug) var(--nn-font-display);
+}
+.nn-rule__note { font-size: clamp(var(--nn-text-sm), calc(var(--card-w) * 0.07), var(--nn-text-base)); line-height: var(--nn-leading-snug); }
+
+/* ===== WORD WALL: word cloud + form (js/word-cloud.js) ===== */
+
+.nn-wall { display: grid; align-items: center; }
+.nn-wall__inner { display: grid; gap: var(--nn-space-5); }
+.nn-wall__intro p { max-width: 36ch; margin: 0; }
+
+/* Input and button side by side on every screen */
+.nn-wall__row { display: grid; grid-template-columns: 1fr auto; gap: var(--nn-space-3); }
+/* Reserved height, so the cloud never jumps when a message appears */
+.nn-wall__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nn-space-3);
+  min-height: 44px;
+  margin-top: var(--nn-space-2);
+}
+.nn-wall__clear { flex: none; padding-inline: var(--nn-space-3); font-size: var(--nn-text-sm); }
+
+@media (min-width: 900px) { /* EDIT: breakpoint where the form moves beside the heading */
+  .nn-wall__inner { grid-template-columns: 1fr 1fr; gap: var(--nn-space-6) var(--nn-space-7); }
+  .nn-cloud { grid-column: 1 / -1; }
+}
+
+/* Without the script: a centered, wrapped list */
+.nn-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--nn-space-3) var(--nn-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--nn-font-display);
+}
+
+/* With the script: words sit exactly where word-cloud.js puts them */
+.nn-cloud.is-cloud { position: relative; display: block; height: clamp(22rem, 52svh, 34rem); } /* EDIT: cloud height */
+.is-cloud .nn-cloud__word { position: absolute; top: 0; left: 0; line-height: 1.1; white-space: nowrap; }
+.is-settled .nn-cloud__word { transition: transform var(--nn-dur-slow) var(--nn-ease-out); }
+
+/* Two quiet tones for depth. The visitor's own words are cyan, like everything they control */
+.nn-cloud__word:nth-child(3n) { color: var(--nn-text-muted); }
+.nn-cloud__word.is-mine { color: var(--nn-interactive); }
+
+/* A word that was just added pops in on its spot, without gliding there */
+.nn-cloud__text { display: inline-block; }
+.is-settled .nn-cloud__word.is-new { transition: none; }
+.is-new .nn-cloud__text { animation: nn-word-pop var(--nn-dur-slow) var(--nn-ease-snap); }
+@keyframes nn-word-pop { from { opacity: 0; transform: scale(0.4); } }
+@media (prefers-reduced-motion: reduce) { .is-new .nn-cloud__text { animation: none; } }
+
 /* ===== SCROLL REVEAL (js/reveal.js) ===== */
 .nn-reveal { transition: opacity var(--nn-dur-slow) var(--nn-ease-out), transform var(--nn-dur-slow) var(--nn-ease-out); }
 .nn-reveal.is-waiting { opacity: 0; transform: translateY(12px); }
@@ -682,7 +849,7 @@ body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on
 
 /* Sits between the section's background and its content */
 .nn-bowls { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.nn-bowls__bowl { position: absolute; }
+.nn-bowls__bowl { position: absolute; transition: opacity var(--nn-dur-slow) var(--nn-ease-out); } /* dims softly when text moves over it */
 
 /* Dead tube until it is scrolled to */
 .nn-bowls__bowl img { width: 100%; height: auto; opacity: 0.12; filter: var(--nn-glow-drop-pink); }
@@ -729,3 +896,78 @@ body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on
   85%, 100% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .nn-bowls__bowl img { opacity: 1; animation: none; } }
+
+/* ===== FOOTER ===== */
+
+.nn-footer {
+  position: relative;
+  z-index: 1;
+  padding-block: var(--nn-space-8) var(--nn-space-5);
+  background: var(--nn-bg);
+  border-top: var(--nn-border-width) solid var(--nn-border);
+}
+.nn-footer p { margin-bottom: var(--nn-space-3); }
+
+/* Phones: logo on top, then two columns. Wide screens: everything in one row */
+.nn-footer__columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nn-space-6) var(--nn-space-5); }
+.nn-footer__brand { grid-column: 1 / -1; }
+.nn-footer__brand p { max-width: 34ch; }
+@media (min-width: 900px) { /* EDIT: breakpoint where the footer becomes one row */
+  .nn-footer__columns { grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--nn-space-7); }
+  .nn-footer__brand { grid-column: auto; }
+}
+
+.nn-footer__logo {
+  display: inline-block;
+  margin-bottom: var(--nn-space-3);
+  color: var(--nn-pink);
+  font: 400 var(--nn-text-2xl)/var(--nn-leading-tight) var(--nn-font-display);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.nn-footer__logo:hover { text-shadow: var(--nn-glow-pink); }
+
+/* Tiny neon sign */
+.nn-footer .nn-footer__open {
+  width: fit-content;
+  margin: var(--nn-space-4) 0 0;
+  padding: var(--nn-space-2) var(--nn-space-4);
+  border-radius: var(--nn-radius);
+  box-shadow: var(--nn-glow-box-pink);
+  color: var(--nn-pink);
+  font: 700 var(--nn-text-sm)/1 var(--nn-font-mono);
+  letter-spacing: var(--nn-tracking-label);
+  text-transform: uppercase;
+  animation: nn-footer-flicker calc(var(--nn-dur-flicker) * 2) linear infinite;
+}
+/* Two soft dips per loop, far below 3 flashes per second */
+@keyframes nn-footer-flicker {
+  0%, 70%, 76%, 82%, 100% { opacity: 1; }
+  73%, 79% { opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) { .nn-footer .nn-footer__open { animation: none; } }
+
+/* Columns: small label, text, links that are easy to tap */
+.nn-footer__title { margin-bottom: var(--nn-space-3); }
+.nn-footer__address { margin-bottom: var(--nn-space-2); font-style: normal; font-weight: 500; }
+.nn-footer__link { display: inline-block; padding-block: var(--nn-space-2); }
+.nn-footer__list { margin: calc(-1 * var(--nn-space-2)) 0 0; padding: 0; list-style: none; }
+.nn-footer__hours { margin: 0 0 var(--nn-space-3); }
+.nn-footer__hours div { margin-bottom: var(--nn-space-2); }
+.nn-footer__hours dt { color: var(--nn-text-muted); font-size: var(--nn-text-sm); }
+.nn-footer__hours dd { margin: 0; font-family: var(--nn-font-mono); letter-spacing: var(--nn-tracking-mono); white-space: nowrap; }
+
+/* Small print */
+.nn-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nn-space-2) var(--nn-space-5);
+  margin-top: var(--nn-space-7);
+  padding-top: var(--nn-space-4);
+  border-top: var(--nn-border-width) solid var(--nn-border);
+  color: var(--nn-text-muted);
+  font: 400 var(--nn-text-xs)/var(--nn-leading-body) var(--nn-font-mono);
+}
+.nn-footer__legal p { margin: 0; }

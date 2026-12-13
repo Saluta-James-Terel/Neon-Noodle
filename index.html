@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
   index.html — Neon Noodle home page
-  Sections: navbar, landing (a short loader that becomes the hero), hanging "Now open" sign, about, gallery, tonight's bowls, moving neon strip
+  Sections: navbar, landing (a short loader that becomes the hero), hanging "Now open" sign, about, gallery, tonight's bowls, moving neon strip, house rules, word wall, footer
   Depends on: css/tokens.css, base.css, components.css, sections.css · js/main.js
   Edit copy: search "EDIT:" · Edit colors/fonts: css/tokens.css
 -->
@@ -284,6 +284,185 @@
       </div>
     </div>
     <!-- ===== /TICKER ===== -->
+
+    <!-- ===== HOUSE RULES: four cards that fan out, then flip on scroll (js/house-rules.js) ===== -->
+    <section class="nn-panel nn-rules" id="rules" aria-labelledby="rules-title">
+      <div class="nn-rules__stage">
+        <!-- Beams of light racing behind the cards, drawn by js/light-beams.js -->
+        <canvas class="nn-rules__beams" aria-hidden="true"></canvas>
+
+        <!-- EDIT: heading and text -->
+        <div class="nn-container nn-rules__intro">
+          <h2 id="rules-title">House rules</h2>
+          <p>Only four. Miso enforces them.</p>
+        </div>
+
+        <!-- EDIT: the cards. Front = kanji and its meaning (visual only), back = the rule.
+             Adding a card? Also add its angle in css/sections.css and its flip point in js/house-rules.js -->
+        <ol class="nn-rules__fan">
+          <li class="nn-rule">
+            <div class="nn-rule__card">
+              <div class="nn-rule__face nn-rule__face--front" aria-hidden="true">
+                <span class="nn-rule__num">01</span>
+                <span class="nn-rule__kanji" lang="ja">音</span>
+                <span class="nn-rule__word">Noise</span>
+                <span class="nn-rule__num nn-rule__num--end">01</span>
+              </div>
+              <div class="nn-rule__face nn-rule__face--back">
+                <p class="nn-label">Rule 01</p>
+                <p class="nn-rule__title">Slurp loudly</p>
+                <p class="nn-rule__note">It cools the noodles and tells the cook you’re happy.</p>
+              </div>
+            </div>
+          </li>
+          <li class="nn-rule">
+            <div class="nn-rule__card">
+              <div class="nn-rule__face nn-rule__face--front" aria-hidden="true">
+                <span class="nn-rule__num">02</span>
+                <span class="nn-rule__kanji" lang="ja">席</span>
+                <span class="nn-rule__word">Seat</span>
+                <span class="nn-rule__num nn-rule__num--end">02</span>
+              </div>
+              <div class="nn-rule__face nn-rule__face--back">
+                <p class="nn-label">Rule 02</p>
+                <p class="nn-rule__title">Scoot over</p>
+                <p class="nn-rule__note">Twelve seats. Make room and someone gets out of the rain.</p>
+              </div>
+            </div>
+          </li>
+          <li class="nn-rule">
+            <div class="nn-rule__card">
+              <div class="nn-rule__face nn-rule__face--front" aria-hidden="true">
+                <span class="nn-rule__num">03</span>
+                <span class="nn-rule__kanji" lang="ja">猫</span>
+                <span class="nn-rule__word">Cat</span>
+                <span class="nn-rule__num nn-rule__num--end">03</span>
+              </div>
+              <div class="nn-rule__face nn-rule__face--back">
+                <p class="nn-label">Rule 03</p>
+                <p class="nn-rule__title">Miso sits first</p>
+                <p class="nn-rule__note">If the cat’s on your stool, it’s the cat’s stool.</p>
+              </div>
+            </div>
+          </li>
+          <li class="nn-rule">
+            <div class="nn-rule__card">
+              <div class="nn-rule__face nn-rule__face--front" aria-hidden="true">
+                <span class="nn-rule__num">04</span>
+                <span class="nn-rule__kanji" lang="ja">汁</span>
+                <span class="nn-rule__word">Broth</span>
+                <span class="nn-rule__num nn-rule__num--end">04</span>
+              </div>
+              <div class="nn-rule__face nn-rule__face--back">
+                <p class="nn-label">Rule 04</p>
+                <p class="nn-rule__title">Drink it all</p>
+                <p class="nn-rule__note">Eighteen hours went into that. Lift the bowl.</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <!-- ===== /HOUSE RULES ===== -->
+
+    <!-- ===== WORD WALL: word cloud visitors can add to (js/word-cloud.js) ===== -->
+    <!-- data-neon-bowls: flickering bowls in the background, they dim when a word lands on them (js/neon-bowls.js) -->
+    <section class="nn-panel nn-wall nn-has-bowls" data-neon-bowls id="wall" aria-labelledby="wall-title">
+      <div class="nn-container nn-wall__inner">
+        <!-- EDIT: heading and text -->
+        <div class="nn-wall__intro">
+          <h2 id="wall-title">Words on the wall</h2>
+          <p>How was the bowl? Leave a word. Say it twice and it gets bigger.</p>
+        </div>
+
+        <!-- Hidden until the script runs, because it can't work without it.
+             EDIT: label, hint and buttons here, replies in js/word-cloud.js -->
+        <form class="nn-wall__form" novalidate hidden>
+          <label class="nn-field__label" for="wall-words">Your words</label>
+          <div class="nn-wall__row">
+            <input class="nn-field__input" id="wall-words" type="text" maxlength="100" autocomplete="off" autocapitalize="none" enterkeyhint="done" aria-describedby="wall-hint wall-status">
+            <button class="nn-btn nn-btn--outline" type="submit">Add it</button>
+          </div>
+          <p class="nn-field__hint" id="wall-hint">Up to 16 letters each. Words stay in this browser.</p>
+          <div class="nn-wall__feedback">
+            <p class="nn-field__status" id="wall-status" role="status"></p>
+            <button class="nn-btn nn-btn--ghost nn-wall__clear" type="button" hidden>Wash mine off</button>
+          </div>
+        </form>
+
+        <!-- EDIT: starter words. data-count = how often it was said (higher = bigger) -->
+        <ul class="nn-cloud" aria-labelledby="wall-title">
+          <li class="nn-cloud__word" data-count="9">slurp</li>
+          <li class="nn-cloud__word" data-count="7">smoky</li>
+          <li class="nn-cloud__word" data-count="6">steam</li>
+          <li class="nn-cloud__word" data-count="6">warm</li>
+          <li class="nn-cloud__word" data-count="5">broth</li>
+          <li class="nn-cloud__word" data-count="5">rain</li>
+          <li class="nn-cloud__word" data-count="4">miso</li>
+          <li class="nn-cloud__word" data-count="4">neon</li>
+          <li class="nn-cloud__word" data-count="4">garlic</li>
+          <li class="nn-cloud__word" data-count="3">2am</li>
+          <li class="nn-cloud__word" data-count="3">chili</li>
+          <li class="nn-cloud__word" data-count="3">golden</li>
+          <li class="nn-cloud__word" data-count="2">quiet</li>
+          <li class="nn-cloud__word" data-count="2">home</li>
+          <li class="nn-cloud__word" data-count="2">chashu</li>
+          <li class="nn-cloud__word" data-count="2">seconds</li>
+          <li class="nn-cloud__word" data-count="1">crackle</li>
+          <li class="nn-cloud__word" data-count="1">umbrella</li>
+        </ul>
+      </div>
+    </section>
+    <!-- ===== /WORD WALL ===== -->
   </main>
+
+  <!-- ===== FOOTER: logo, address, hours, social links ===== -->
+  <footer class="nn-footer">
+    <div class="nn-container">
+      <div class="nn-footer__columns">
+        <!-- EDIT: tagline and small sign -->
+        <div class="nn-footer__brand">
+          <a class="nn-footer__logo" href="index.html">Neon Noodle</a>
+          <p>Come in from the rain. There’s a stool with your name on it, unless Miso got there first.</p>
+          <p class="nn-footer__open">Open late</p>
+        </div>
+
+        <!-- EDIT: address -->
+        <section aria-labelledby="footer-visit">
+          <h2 class="nn-label nn-footer__title" id="footer-visit">Visit</h2>
+          <address class="nn-footer__address">Alley 9, Poblacion</address>
+          <p>Twelve seats, no reservations.</p>
+          <a class="nn-footer__link" href="visit.html">Find the alley</a>
+        </section>
+
+        <!-- EDIT: opening hours -->
+        <section aria-labelledby="footer-hours">
+          <h2 class="nn-label nn-footer__title" id="footer-hours">Hours</h2>
+          <dl class="nn-footer__hours">
+            <div><dt>Open</dt><dd>6PM – 3AM</dd></div>
+            <div><dt>Last call</dt><dd>2:45AM</dd></div>
+          </dl>
+          <a class="nn-footer__link" href="menu.html">See the full menu</a>
+        </section>
+
+        <!-- EDIT: social links. They open each site's home page until you add your own profile address -->
+        <nav aria-labelledby="footer-follow">
+          <h2 class="nn-label nn-footer__title" id="footer-follow">Follow</h2>
+          <ul class="nn-footer__list">
+            <li><a class="nn-footer__link" href="https://www.instagram.com/">Instagram</a></li>
+            <li><a class="nn-footer__link" href="https://www.tiktok.com/">TikTok</a></li>
+            <li><a class="nn-footer__link" href="https://www.facebook.com/">Facebook</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- EDIT: year and small print -->
+      <div class="nn-footer__legal">
+        <p>© 2026 Neon Noodle. The bar is made up. The hunger is real.</p>
+        <a class="nn-footer__link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+  <!-- ===== /FOOTER ===== -->
 </body>
 </html>
