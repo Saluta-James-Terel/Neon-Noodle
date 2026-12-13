@@ -1,7 +1,7 @@
 /* ==========================================================================
    sections.css — page sections
    Order: navbar · landing (layout · rain · sign · glitch · static · loader · reduced motion)
-          intro (pinned scene · hanging sign) · panel (shared) · about · gallery · tonight · ticker · house rules · word wall · scroll reveal · neon bowls · footer
+          intro (pinned scene · hanging sign) · panel (shared) · about · gallery · tonight · ticker · house rules · word wall · scroll reveal · neon bowls · footer · page strips · bowl carousel · menu page · visit page
    All values come from tokens.css. Change brand values there, not here.
    The loader works through one class: <html class="is-loading">.
    ========================================================================== */
@@ -76,6 +76,7 @@ body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on
 .nn-nav__links { display: flex; align-items: center; gap: var(--nn-space-5); }
 .nn-nav__link { display: inline-flex; align-items: center; min-height: 44px; color: var(--nn-text); text-decoration: none; }
 .nn-nav__link:hover { color: var(--nn-interactive); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.5em; text-shadow: none; }
+.nn-nav__link[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--nn-pink); text-decoration-thickness: 2px; text-underline-offset: 0.5em; }
 .nn-nav__toggle { display: none; }
 
 @media (max-width: 767px) { /* EDIT: below this width the links move into a menu */
@@ -971,3 +972,215 @@ body:has(.nn-intro.is-pinned:not(.is-dropped)) .nn-nav:not(:focus-within) { --on
   font: 400 var(--nn-text-xs)/var(--nn-leading-body) var(--nn-font-mono);
 }
 .nn-footer__legal p { margin: 0; }
+
+/* ===== PAGE STRIPS: transition into menu.html (js/page-strips.js) ===== */
+
+/* Five vertical strips over the whole screen.
+     On menu.html they start closed and slide up off the top, left to right, showing the page.
+     On the page you leave, --cover slides them up from the bottom until the screen is full.
+   EDIT: speed and delay between strips = --nn-dur-strip and --nn-dur-strip-gap in tokens.css */
+.nn-strips {
+  position: fixed;
+  inset: 0;
+  z-index: var(--nn-z-overlay);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Resting place is off screen, so the page is never stuck behind the strips if the animation can't run */
+.nn-strips__strip {
+  --order: 0;
+  margin-right: -1px; /* overlaps the next strip, so no hairline gap shows between them */
+  background: var(--nn-alley);
+  border-block: 2px solid var(--nn-pink); /* thin neon edge on the moving ends */
+  border-left: var(--nn-border-width) solid var(--nn-border);
+  transform: translateY(-100%);
+  animation: nn-strip-open var(--nn-dur-strip) var(--nn-ease-strip) calc(var(--order) * var(--nn-dur-strip-gap)) backwards;
+}
+.nn-strips__strip:nth-child(2) { --order: 1; }
+.nn-strips__strip:nth-child(3) { --order: 2; }
+.nn-strips__strip:nth-child(4) { --order: 3; }
+.nn-strips__strip:nth-child(5) { --order: 4; }
+
+.nn-strips--cover .nn-strips__strip { transform: none; animation-name: nn-strip-close; }
+
+@keyframes nn-strip-open { from { transform: none; } }
+@keyframes nn-strip-close { from { transform: translateY(100%); } }
+
+/* Reduced motion: pages simply switch */
+@media (prefers-reduced-motion: reduce) { .nn-strips { display: none; } }
+
+/* ===== BOWL CAROUSEL: cards circling the neon bowl (js/carousel.js) ===== */
+
+/* Every size follows the card width, so the ring keeps its shape on every screen */
+.nn-carousel {
+  --card-w: 8rem;                       /* EDIT: card width on phones */
+  --card-h: calc(var(--card-w) * 1.25);
+  --radius: calc(var(--card-w) * 1.35); /* EDIT: distance from the bowl to the cards */
+  --tilt: -16deg;                       /* EDIT: view from above. Closer to 0 = flatter */
+  padding-bottom: var(--nn-space-7);
+  overflow: clip; /* side cards may run past the screen edge */
+}
+@media (min-width: 768px) { /* EDIT: breakpoint for the bigger, wider ring */
+  .nn-carousel { --card-w: 10.5rem; --radius: calc(var(--card-w) * 1.8); }
+}
+
+/* The "camera". Vertical swipes still scroll the page */
+.nn-carousel__stage {
+  display: grid;
+  place-items: center;
+  height: calc(var(--card-w) * 3.7);
+  perspective: 80rem;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.nn-carousel__stage:active { cursor: grabbing; }
+
+/* One shared 3D space for bowl and cards, so cards really pass in front of and behind the bowl */
+.nn-carousel__tilt { position: relative; width: var(--card-w); height: var(--card-h); transform-style: preserve-3d; transform: rotateX(var(--tilt)); }
+.nn-carousel__ring { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: rotateY(var(--spin, 0deg)); }
+
+/* Stands upright in the middle, raised so the front card doesn't cover it */
+.nn-carousel__bowl {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: auto;
+  max-width: none;
+  height: calc(var(--card-w) * 2);
+  transform: translate(-50%, -88%) rotateX(calc(-1 * var(--tilt)));
+  filter: var(--nn-glow-drop-pink);
+  pointer-events: none;
+}
+
+/* Turn to its own angle, then step out to the edge of the circle */
+.nn-carousel__item { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(var(--angle)) translateZ(var(--radius)); }
+.nn-carousel__card { position: absolute; inset: 0; color: var(--nn-text); text-decoration: none; transform-style: preserve-3d; }
+.nn-carousel__card:hover { text-shadow: none; }
+.nn-carousel__card:focus-visible { box-shadow: none; } /* the ring is drawn on the face below */
+
+.nn-carousel__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--card-w) * 0.09);
+  background: var(--nn-surface);
+  border: var(--nn-border-width) solid var(--nn-border);
+  border-radius: var(--nn-radius);
+  backface-visibility: hidden;
+  transition: border-color var(--nn-dur-base), box-shadow var(--nn-dur-fast);
+}
+.nn-carousel__card.is-front .nn-carousel__face { border-color: var(--nn-interactive); }
+.nn-carousel__card:hover .nn-carousel__face { box-shadow: var(--nn-glow-box-cyan); }
+.nn-carousel__card:focus-visible .nn-carousel__face { box-shadow: var(--nn-focus-ring); }
+
+/* Front: number on top, name, Japanese name, price at the bottom */
+.nn-carousel__num,
+.nn-carousel__price { font-family: var(--nn-font-mono); letter-spacing: var(--nn-tracking-mono); }
+.nn-carousel__num { margin-bottom: auto; color: var(--nn-text-muted); font-size: var(--nn-text-xs); }
+.nn-carousel__name { font: 400 var(--nn-text-base)/var(--nn-leading-snug) var(--nn-font-display); }
+.nn-carousel__ja { margin-top: var(--nn-space-1); color: var(--nn-text-muted); font-size: var(--nn-text-xs); }
+.nn-carousel__price { margin-top: var(--nn-space-2); color: var(--nn-highlight); font-weight: 700; }
+
+/* Back: dark, so the cards behind the bowl stay quiet */
+.nn-carousel__card .nn-carousel__face--back {
+  align-items: center;
+  justify-content: center;
+  background: var(--nn-bg);
+  color: var(--nn-steam);
+  font: 400 calc(var(--card-w) * 0.5)/1 var(--nn-font-display);
+  transform: rotateY(180deg);
+}
+
+.nn-carousel__controls { display: flex; justify-content: center; gap: var(--nn-space-3); margin-top: var(--nn-space-5); }
+.nn-carousel__pause { min-width: 6rem; } /* same width for "Pause" and "Spin" */
+
+/* Nothing turns by itself here, so there is nothing to pause */
+@media (prefers-reduced-motion: reduce) { .nn-carousel__pause { display: none; } }
+
+/* ===== MENU PAGE ===== */
+
+/* Page title block */
+.nn-menu-head { padding-block: var(--nn-space-8) var(--nn-space-5); }
+.nn-menu-head__lead { max-width: 40ch; font-size: var(--nn-text-lg); }
+
+/* Marks the dish a carousel card jumped to */
+.nn-menu .nn-board__row { scroll-margin-top: var(--nn-space-5); }
+.nn-menu .nn-board__row:target { background: var(--nn-cyan-wash); }
+
+.nn-menu { padding-bottom: var(--nn-space-8); }
+.nn-menu__status:empty { display: none; }
+
+/* Heading beside a list. Also used on visit.html. Rows reuse the .nn-board styles from "TONIGHT" */
+.nn-split {
+  display: grid;
+  gap: var(--nn-space-5);
+  padding-block: var(--nn-space-7);
+  border-top: var(--nn-border-width) solid var(--nn-border);
+}
+.nn-split__intro p { max-width: 32ch; margin: 0; }
+
+/* Short lists (extras, drinks): no numbers, smaller names, one line per item */
+.nn-board--compact .nn-board__row { grid-template-columns: 1fr auto; padding-block: var(--nn-space-4); }
+.nn-board--compact .nn-board__name { font-weight: 500; }
+@media (min-width: 600px) { /* EDIT: breakpoint where short lists become two columns */
+  .nn-board--compact { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--nn-space-6); }
+  .nn-board--compact .nn-board__row:nth-child(2) { border-top: var(--nn-border-width) dashed var(--nn-border); }
+}
+
+@media (min-width: 900px) { /* EDIT: breakpoint where headings move beside the lists */
+  .nn-split { grid-template-columns: 0.8fr 1.2fr; gap: var(--nn-space-7); padding-block: var(--nn-space-8); }
+  /* The heading stays in view while its list scrolls past */
+  .nn-split__intro { position: sticky; top: calc(var(--nn-nav-height) + var(--nn-space-6)); align-self: start; }
+}
+
+/* ===== VISIT PAGE ===== */
+
+/* Phones: text, then map. Wide screens: side by side */
+.nn-visit { display: grid; gap: var(--nn-space-7); align-items: center; padding-block: var(--nn-space-7) var(--nn-space-8); }
+@media (min-width: 900px) { /* EDIT: breakpoint where the map moves beside the text */
+  .nn-visit { grid-template-columns: 1fr 1fr; }
+}
+.nn-visit__lead { max-width: 36ch; margin-top: var(--nn-space-5); font-size: var(--nn-text-lg); }
+.nn-visit__address { margin-bottom: var(--nn-space-5); font: 400 var(--nn-text-xl)/var(--nn-leading-snug) var(--nn-font-display); }
+.nn-visit__more { padding-bottom: var(--nn-space-8); }
+
+/* Open sign: cyan when open, gray when closed. The words change too, so color is not the only sign */
+.nn-visit__now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nn-space-3); margin-bottom: var(--nn-space-5); }
+.nn-visit__status {
+  padding: var(--nn-space-2) var(--nn-space-3);
+  border: var(--nn-border-width) solid currentColor;
+  border-radius: var(--nn-radius-sm);
+  color: var(--nn-text-muted);
+  font: 700 var(--nn-text-sm)/1 var(--nn-font-mono);
+  letter-spacing: var(--nn-tracking-mono);
+  text-transform: uppercase;
+}
+.nn-visit__status.is-open { color: var(--nn-cyan); }
+
+/* ----- Alley map (inline SVG in visit.html) ----- */
+.nn-map { width: 100%; max-width: 36rem; height: auto; margin-inline: auto; }
+.nn-map__blocks { fill: var(--nn-alley); stroke: var(--nn-steam); }
+.nn-map__puddles { fill: var(--nn-cyan-wash); }
+.nn-map__awning { fill: none; stroke: var(--nn-broth); stroke-width: 3; }
+.nn-map__machine { fill: none; stroke: var(--nn-cyan); stroke-width: 1.5; }
+.nn-map__bar { fill: var(--nn-pink-wash); stroke: var(--nn-pink); }
+.nn-map__neon { fill: none; stroke: var(--nn-pink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.nn-map__cat { fill: var(--nn-rice); }
+.nn-map__name { fill: var(--nn-rice); font: 400 14px var(--nn-font-display); }
+.nn-map__street { fill: var(--nn-smoke); font: 400 13px var(--nn-font-mono); }
+.nn-map__stops circle { fill: var(--nn-night); stroke: var(--nn-rice); stroke-width: 2; }
+.nn-map__stops text { fill: var(--nn-rice); font: 700 14px var(--nn-font-mono); text-anchor: middle; }
+
+/* The route is one long dash that slides into place. Reduced motion (base.css): simply drawn */
+.nn-map__route { stroke-dasharray: 1; animation: nn-route var(--nn-dur-flicker) var(--nn-ease-strip) var(--nn-dur-slow) backwards; }
+@keyframes nn-route { from { stroke-dashoffset: 1; } }
+
+/* ----- Hours ----- */
+.nn-hours { width: 100%; border-collapse: collapse; }
+.nn-hours tr { border-block: var(--nn-border-width) dashed var(--nn-border); }
+.nn-hours th { padding-block: var(--nn-space-4); font-weight: 500; text-align: left; }
+.nn-hours td { font: 700 var(--nn-text-lg)/var(--nn-leading-snug) var(--nn-font-mono); letter-spacing: var(--nn-tracking-mono); text-align: right; }

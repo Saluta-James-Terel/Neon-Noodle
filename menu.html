@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<!--
+  menu.html — Neon Noodle full menu
+  Sections: page strips (opening transition), navbar, page title, bowl carousel (js/carousel.js), dishes (built by js/menu.js), footer
+  Depends on: css/tokens.css, base.css, components.css, sections.css · js/main.js · data/menu.json
+  Edit dishes and prices: data/menu.json
+  Edit copy: search "EDIT:" · Edit colors/fonts: css/tokens.css
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- EDIT: page title and search description -->
+  <title>Full menu — Neon Noodle</title>
+  <meta name="description" content="The full Neon Noodle menu. Late-night ramen in Poblacion, served 6PM to 3AM.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- ===== PAGE STRIPS: cover the page, then slide up to show it (CSS only, sections.css) ===== -->
+  <div class="nn-strips" aria-hidden="true">
+    <span class="nn-strips__strip"></span>
+    <span class="nn-strips__strip"></span>
+    <span class="nn-strips__strip"></span>
+    <span class="nn-strips__strip"></span>
+    <span class="nn-strips__strip"></span>
+  </div>
+  <!-- ===== /PAGE STRIPS ===== -->
+
+  <a class="nn-skip" href="#main">Skip to content</a>
+
+  <!-- ===== NAVBAR: same links as index.html ===== -->
+  <header class="nn-nav">
+    <div class="nn-container nn-nav__inner">
+      <a class="nn-nav__logo nn-nav__item" href="index.html">Neon Noodle</a>
+      <button class="nn-btn nn-btn--outline nn-nav__toggle nn-nav__item" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <!-- EDIT: navbar links -->
+      <nav class="nn-nav__links" id="nav-links" aria-label="Main">
+        <a class="nn-nav__link nn-nav__item" href="index.html#about">About</a>
+        <a class="nn-nav__link nn-nav__item" href="index.html#tonight">Tonight</a>
+        <a class="nn-nav__link nn-nav__item" href="menu.html" aria-current="page">Full menu</a>
+        <a class="nn-nav__link nn-nav__item" href="visit.html">Visit</a>
+        <a class="nn-btn nn-btn--primary nn-nav__item" href="menu.html#builder">Build a bowl</a>
+      </nav>
+    </div>
+  </header>
+  <!-- ===== /NAVBAR ===== -->
+
+  <main id="main">
+    <!-- ===== PAGE TITLE ===== -->
+    <section class="nn-menu-head" aria-labelledby="menu-title">
+      <div class="nn-container">
+        <!-- EDIT: label, title and lead text -->
+        <p class="nn-label">Served 6PM – 3AM</p>
+        <h1 id="menu-title">The full menu</h1>
+        <p class="nn-menu-head__lead">Eighteen-hour broth, twelve seats, no rush.</p>
+      </div>
+    </section>
+    <!-- ===== /PAGE TITLE ===== -->
+
+    <!-- ===== BOWL CAROUSEL: cards circle the neon bowl. Cards are built by js/carousel.js from data/menu.json ===== -->
+    <section class="nn-carousel" aria-roledescription="carousel" aria-label="Ramen bowls">
+      <div class="nn-carousel__stage">
+        <div class="nn-carousel__tilt">
+          <!-- EDIT: center image (a cropped copy of assets/neon_Noodle_1_nobg.png) -->
+          <img class="nn-carousel__bowl" src="assets/img/neon-bowl.webp" alt="Neon sign of a ramen bowl with chopsticks lifting the noodles" width="580" height="675">
+          <ul class="nn-carousel__ring" role="list"></ul>
+        </div>
+      </div>
+      <div class="nn-carousel__controls">
+        <button class="nn-btn nn-btn--outline" type="button" data-step="-1" aria-label="Previous bowl"><span aria-hidden="true">←</span></button>
+        <button class="nn-btn nn-btn--ghost nn-carousel__pause" type="button">Pause</button>
+        <button class="nn-btn nn-btn--outline" type="button" data-step="1" aria-label="Next bowl"><span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <!-- ===== /BOWL CAROUSEL ===== -->
+
+    <!-- ===== DISHES: filled from data/menu.json by js/menu.js ===== -->
+    <div class="nn-container nn-menu">
+      <!-- EDIT: loading text. The empty and error texts are in js/menu.js -->
+      <p class="nn-menu__status" role="status">Chalking up the board…</p>
+      <button class="nn-btn nn-btn--outline nn-menu__retry" type="button" hidden>Try again</button>
+      <noscript><p>The menu needs JavaScript to load. Turn it on and refresh the page.</p></noscript>
+      <div class="nn-menu__sections" tabindex="-1"></div>
+    </div>
+    <!-- ===== /DISHES ===== -->
+  </main>
+
+  <!-- ===== FOOTER: logo, address, hours, social links ===== -->
+  <footer class="nn-footer">
+    <div class="nn-container">
+      <div class="nn-footer__columns">
+        <!-- EDIT: tagline and small sign -->
+        <div class="nn-footer__brand">
+          <a class="nn-footer__logo" href="index.html">Neon Noodle</a>
+          <p>Come in from the rain. There’s a stool with your name on it, unless Miso got there first.</p>
+          <p class="nn-footer__open">Open late</p>
+        </div>
+
+        <!-- EDIT: address -->
+        <section aria-labelledby="footer-visit">
+          <h2 class="nn-label nn-footer__title" id="footer-visit">Visit</h2>
+          <address class="nn-footer__address">Alley 9, Poblacion</address>
+          <p>Twelve seats, no reservations.</p>
+          <a class="nn-footer__link" href="visit.html">Find the alley</a>
+        </section>
+
+        <!-- EDIT: opening hours -->
+        <section aria-labelledby="footer-hours">
+          <h2 class="nn-label nn-footer__title" id="footer-hours">Hours</h2>
+          <dl class="nn-footer__hours">
+            <div><dt>Open</dt><dd>6PM – 3AM</dd></div>
+            <div><dt>Last call</dt><dd>2:45AM</dd></div>
+          </dl>
+          <a class="nn-footer__link" href="menu.html">See the full menu</a>
+        </section>
+
+        <!-- EDIT: social links. They open each site's home page until you add your own profile address -->
+        <nav aria-labelledby="footer-follow">
+          <h2 class="nn-label nn-footer__title" id="footer-follow">Follow</h2>
+          <ul class="nn-footer__list">
+            <li><a class="nn-footer__link" href="https://www.instagram.com/">Instagram</a></li>
+            <li><a class="nn-footer__link" href="https://www.tiktok.com/">TikTok</a></li>
+            <li><a class="nn-footer__link" href="https://www.facebook.com/">Facebook</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- EDIT: year and small print -->
+      <div class="nn-footer__legal">
+        <p>© 2026 Neon Noodle. The bar is made up. The hunger is real.</p>
+        <a class="nn-footer__link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+  <!-- ===== /FOOTER ===== -->
+</body>
+</html>

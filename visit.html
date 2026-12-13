@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<!--
+  visit.html — how to find Neon Noodle
+  Sections: navbar, title with live open sign and alley map, directions, hours, footer
+  Depends on: css/tokens.css, base.css, components.css, sections.css · js/main.js (js/visit.js runs the open sign)
+  Changing the hours? Edit the HOURS section here, CONFIG in js/visit.js, and the footers of all pages
+  Edit copy: search "EDIT:" · Edit colors/fonts: css/tokens.css
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- EDIT: page title and search description -->
+  <title>Find the alley — Neon Noodle</title>
+  <meta name="description" content="How to find Neon Noodle: Alley 9, Poblacion. Twelve seats, no reservations, open 6PM to 3AM.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="nn-skip" href="#main">Skip to content</a>
+
+  <!-- ===== NAVBAR: same links as index.html ===== -->
+  <header class="nn-nav">
+    <div class="nn-container nn-nav__inner">
+      <a class="nn-nav__logo nn-nav__item" href="index.html">Neon Noodle</a>
+      <button class="nn-btn nn-btn--outline nn-nav__toggle nn-nav__item" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <!-- EDIT: navbar links -->
+      <nav class="nn-nav__links" id="nav-links" aria-label="Main">
+        <a class="nn-nav__link nn-nav__item" href="index.html#about">About</a>
+        <a class="nn-nav__link nn-nav__item" href="index.html#tonight">Tonight</a>
+        <a class="nn-nav__link nn-nav__item" href="menu.html">Full menu</a>
+        <a class="nn-nav__link nn-nav__item" href="visit.html" aria-current="page">Visit</a>
+        <a class="nn-btn nn-btn--primary nn-nav__item" href="menu.html#builder">Build a bowl</a>
+      </nav>
+    </div>
+  </header>
+  <!-- ===== /NAVBAR ===== -->
+
+  <main id="main">
+    <!-- ===== TITLE + MAP ===== -->
+    <section class="nn-container nn-visit" aria-labelledby="visit-title">
+      <div class="nn-visit__text">
+        <!-- Open sign: js/visit.js swaps this text for "Open now" or "Closed" and adds the local time -->
+        <p class="nn-visit__now"><span class="nn-visit__status">Open 6PM – 3AM</span> <span class="nn-label nn-visit__clock"></span></p>
+
+        <!-- EDIT: title, lead and address -->
+        <h1 id="visit-title">Find the alley</h1>
+        <p class="nn-visit__lead">No sign on the main road. Look for wet pavement, pink light and a cat who doesn’t move.</p>
+        <address class="nn-visit__address">Alley 9, Poblacion</address>
+        <!-- EDIT: map link. The bar is made up, so this opens the neighborhood -->
+        <a class="nn-btn nn-btn--outline" href="https://www.google.com/maps/search/?api=1&amp;query=Poblacion%2C%20Makati">See Poblacion on Google Maps</a>
+      </div>
+
+      <!-- Alley map, seen from above. The numbers match the directions below.
+           Colors come from tokens.css through the classes in css/sections.css "VISIT" -->
+      <svg class="nn-map" viewBox="0 0 400 400" role="img" aria-labelledby="map-title map-desc">
+        <title id="map-title">Map to Neon Noodle</title>
+        <desc id="map-desc">From the corner store, follow the main road, turn left into the narrow lane, then right into Alley 9. The bar is on the left.</desc>
+        <defs>
+          <filter id="nn-map-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Buildings. The gaps between them are the streets -->
+        <g class="nn-map__blocks">
+          <rect x="1" y="1" width="146" height="76" rx="4"/>
+          <rect x="1" y="87" width="146" height="72" rx="4"/>
+          <rect x="1" y="169" width="64" height="66" rx="4"/>
+          <rect x="75" y="169" width="72" height="66" rx="4"/>
+          <rect x="1" y="245" width="146" height="82" rx="4"/>
+          <rect x="181" y="1" width="50" height="125" rx="4"/>
+          <rect x="241" y="1" width="120" height="30" rx="4"/>
+          <rect x="371" y="1" width="28" height="125" rx="4"/>
+          <rect x="181" y="158" width="92" height="76" rx="4"/>
+          <rect x="181" y="244" width="92" height="83" rx="4"/>
+          <rect x="283" y="158" width="116" height="169" rx="4"/>
+          <rect x="1" y="375" width="180" height="24" rx="4"/>
+          <rect x="191" y="375" width="208" height="24" rx="4"/>
+        </g>
+
+        <!-- Puddles -->
+        <g class="nn-map__puddles">
+          <ellipse cx="104" cy="362" rx="20" ry="4"/>
+          <ellipse cx="171" cy="258" rx="5" ry="15"/>
+          <ellipse cx="226" cy="150" rx="18" ry="4"/>
+          <ellipse cx="262" cy="340" rx="24" ry="4"/>
+        </g>
+
+        <!-- Step 1: corner store awning. Step 2: vending machine -->
+        <path class="nn-map__awning" d="M16 321h52M16 321v6M29 321v6M42 321v6M55 321v6M68 321v6"/>
+        <path class="nn-map__machine" d="M187 306h13v18h-13zM190 311h7M190 315h7"/>
+
+        <!-- The bar: building, neon bowl, name -->
+        <rect class="nn-map__bar" x="241" y="41" width="120" height="85" rx="4"/>
+        <g class="nn-map__neon" filter="url(#nn-map-glow)">
+          <path d="M280 84h42c-1 14-9 22-21 22s-20-8-21-22zM291 77l36-13M293 82l37-9"/>
+          <!-- Route: draws itself once when the page opens -->
+          <path class="nn-map__route" pathLength="1" d="M42 351H164V142H301V128"/>
+        </g>
+        <text class="nn-map__name" x="301" y="59" text-anchor="middle">Neon Noodle</text>
+
+        <!-- Miso, by the door -->
+        <path class="nn-map__cat" d="M317 148v-12l4 3h5l4-3v12q-6.5 5-13 0z"/>
+
+        <!-- EDIT: street names -->
+        <text class="nn-map__street" x="339" y="147">Alley 9</text>
+        <text class="nn-map__street" x="296" y="356">Main road</text>
+
+        <!-- Numbered stops -->
+        <g class="nn-map__stops">
+          <circle cx="42" cy="351" r="13"/><text x="42" y="356">1</text>
+          <circle cx="164" cy="351" r="13"/><text x="164" y="356">2</text>
+          <circle cx="164" cy="142" r="13"/><text x="164" y="147">3</text>
+        </g>
+      </svg>
+    </section>
+    <!-- ===== /TITLE + MAP ===== -->
+
+    <div class="nn-container nn-visit__more">
+      <!-- ===== DIRECTIONS: numbers match the map ===== -->
+      <section class="nn-split" aria-labelledby="directions-title">
+        <!-- EDIT: heading, intro and steps -->
+        <div class="nn-split__intro">
+          <h2 id="directions-title">Two turns</h2>
+          <p>Then your nose takes over.</p>
+        </div>
+        <ol class="nn-board" role="list">
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">01</span>
+            <h3 class="nn-board__name">Start at the corner store</h3>
+            <p class="nn-board__desc">The one with the amber awning. Follow the main road and keep the shops on your left.</p>
+          </li>
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">02</span>
+            <h3 class="nn-board__name">Left at the vending machine</h3>
+            <p class="nn-board__desc">You’ll hear it hum. The lane is narrow, so fold the umbrella.</p>
+          </li>
+          <li class="nn-board__row" data-reveal>
+            <span class="nn-board__num" aria-hidden="true">03</span>
+            <h3 class="nn-board__name">Right at the pink light</h3>
+            <p class="nn-board__desc">That’s Alley 9. We’re on the left. Step over Miso.</p>
+          </li>
+        </ol>
+      </section>
+      <!-- ===== /DIRECTIONS ===== -->
+
+      <!-- ===== HOURS ===== -->
+      <section class="nn-split" aria-labelledby="hours-title">
+        <div class="nn-split__intro">
+          <h2 id="hours-title">Hours</h2>
+          <p>Twelve seats, no reservations. Turn up and we’ll find you a stool.</p>
+        </div>
+        <!-- EDIT: opening hours -->
+        <table class="nn-hours" aria-labelledby="hours-title">
+          <tbody>
+            <tr><th scope="row">Doors open</th><td>6PM</td></tr>
+            <tr><th scope="row">Last call</th><td>2:45AM</td></tr>
+            <tr><th scope="row">Lights out</th><td>3AM</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <!-- ===== /HOURS ===== -->
+    </div>
+  </main>
+
+  <!-- ===== FOOTER: logo, address, hours, social links ===== -->
+  <footer class="nn-footer">
+    <div class="nn-container">
+      <div class="nn-footer__columns">
+        <!-- EDIT: tagline and small sign -->
+        <div class="nn-footer__brand">
+          <a class="nn-footer__logo" href="index.html">Neon Noodle</a>
+          <p>Come in from the rain. There’s a stool with your name on it, unless Miso got there first.</p>
+          <p class="nn-footer__open">Open late</p>
+        </div>
+
+        <!-- EDIT: address -->
+        <section aria-labelledby="footer-visit">
+          <h2 class="nn-label nn-footer__title" id="footer-visit">Visit</h2>
+          <address class="nn-footer__address">Alley 9, Poblacion</address>
+          <p>Twelve seats, no reservations.</p>
+          <a class="nn-footer__link" href="visit.html">Find the alley</a>
+        </section>
+
+        <!-- EDIT: opening hours -->
+        <section aria-labelledby="footer-hours">
+          <h2 class="nn-label nn-footer__title" id="footer-hours">Hours</h2>
+          <dl class="nn-footer__hours">
+            <div><dt>Open</dt><dd>6PM – 3AM</dd></div>
+            <div><dt>Last call</dt><dd>2:45AM</dd></div>
+          </dl>
+          <a class="nn-footer__link" href="menu.html">See the full menu</a>
+        </section>
+
+        <!-- EDIT: social links. They open each site's home page until you add your own profile address -->
+        <nav aria-labelledby="footer-follow">
+          <h2 class="nn-label nn-footer__title" id="footer-follow">Follow</h2>
+          <ul class="nn-footer__list">
+            <li><a class="nn-footer__link" href="https://www.instagram.com/">Instagram</a></li>
+            <li><a class="nn-footer__link" href="https://www.tiktok.com/">TikTok</a></li>
+            <li><a class="nn-footer__link" href="https://www.facebook.com/">Facebook</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- EDIT: year and small print -->
+      <div class="nn-footer__legal">
+        <p>© 2026 Neon Noodle. The bar is made up. The hunger is real.</p>
+        <a class="nn-footer__link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+  <!-- ===== /FOOTER ===== -->
+</body>
+</html>
